@@ -35,3 +35,32 @@ services:
         sync: false
       - key: NOTION_DB_MOVIMIENTOS
         sync: false
+
+  # Servidor del asistente de voz con iman (carpeta asistente-magsafe/servidor).
+  # Es independiente de los turnos. En plan free se duerme a los 15 minutos sin
+  # uso y tarda en despertar: para vender, pasarlo a "starter".
+  - type: web
+    name: asistente-magsafe
+    runtime: node
+    plan: free
+    rootDir: asistente-magsafe/servidor
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: SECRETO_DISPOSITIVOS
+        generateValue: true
+      - key: PANEL_TOKEN
+        generateValue: true
+      - key: DISPOSITIVOS_PERMITIDOS
+        sync: false
+      - key: MCP_SERVIDORES
+        sync: false
+      - key: CEREBRO
+        value: claude
+      - key: NOMBRE_ASISTENTE
+        value: Imán

@@ -18,7 +18,7 @@ acceso a Notion, leelos también.
 ## Qué hay en el repo
 
 Dos cosas independientes servidas por el mismo servidor Express (`src/server.js`, Node con ES
-modules, sin build):
+modules, sin build), más un tercer proyecto aparte en `asistente-magsafe/` (ver punto 3):
 
 1. **Turnos (lo principal)**
    - Bot de WhatsApp (WhatsApp Cloud API de Meta): el cliente escribe, el bot pregunta servicio →
@@ -40,6 +40,18 @@ modules, sin build):
      Movimientos** vía `/api/finanzas` (`src/finanzasApi.js`, `src/notionFinanzas.js`), protegido
      por `FINANZAS_TOKEN`. El token de Notion nunca va al navegador.
    - Se publica también en GitHub Pages con `.github/workflows/pages.yml` (solo `finanzas/`).
+3. **Asistente de voz con imán** (`asistente-magsafe/`, proyecto de Lautaro, no de la mamá)
+   - Aparato tipo "Meta Muse" propio: placa Waveshare ESP32-S3-Touch-AMOLED-1.75 en una carcasa
+     redonda de 60 mm con anillo compatible con MagSafe, y accesorios (sopapa, llavero, auto, atril).
+   - `hardware/cad/modelo.py`: modelo paramétrico en CadQuery que genera STEP, STL/3MF y DXF en
+     `hardware/cad/salida/`. Después de cambiar medidas: `python modelo.py && python planos.py &&
+     python vistas.py && python verificar.py` (tiene que decir `TODO OK`).
+   - `firmware/`: binario de xiaozhi-esp32 (MIT) compilado para esa placa + el parche de build.
+   - `servidor/`: Node aparte (su propio `package.json`, puerto 3100) que habla el protocolo de
+     xiaozhi (OTA + WebSocket) y responde con Claude o ChatGPT. `npm run prueba` lo prueba entero
+     sin claves ni placa (dispositivo simulado + API falsa). Va como segundo servicio en `render.yaml`.
+   - `negocio/`: `plan.md` y `modelo_costos.xlsx` (fórmulas; recalcular si se edita).
+   - No toca nada de los turnos ni de las finanzas.
 
 ## Cómo correrlo
 
@@ -67,7 +79,7 @@ explicadas en `.env.example`.
 
 ## Estado actual
 
-_Última actualización: 2026-10-11_
+_Última actualización: 2026-12-16_
 
 Hecho:
 - Código del bot, la web pública, el panel `/admin` y el dashboard `/finanzas` completos y
@@ -86,6 +98,15 @@ Pendiente en el código antes de recibir clientes reales:
   direcciones y horarios reales.
 - `frontend/script.js`: número real en `NUMERO_WHATSAPP` (hoy es `5490000000000`).
 - Confirmar `duracionTurnoMinutos`.
+
+Asistente con imán (`asistente-magsafe/`):
+- Hecho: CAD completo y verificado (sin choques, la tapa entra en una sola posición y las mallas
+  están cerradas), firmware compilado, servidor con pruebas que pasan y plan de negocio.
+- Falta (lo hace Lautaro): comprar placas y piezas, imprimir las piezas de prueba y medir lo que
+  dice VERIFICAR, grabar el firmware, publicar el servidor en Render con las claves y armar el
+  primer prototipo.
+- Escenario base del negocio: US$ 149 el aparato, 1 mes de IA incluido y US$ 7,99 por mes. A US$ 99
+  pierde plata.
 
 Ideas a futuro (sin decidir):
 - Guardar las sesiones del bot en una base en vez de en memoria si crece el volumen.

@@ -298,3 +298,15 @@ El cartel de Configuración muestra el motivo exacto. Los más comunes:
 
 Si preferís no configurar nada: **Exportar CSV (Notion/Excel)** baja todos los movimientos y
 posiciones en un archivo que Notion importa como base de datos.
+
+---
+
+## 8. Asistente de voz con imán (proyecto aparte)
+
+En la carpeta `asistente-magsafe/` hay otro proyecto que **no tiene nada que ver con los turnos**:
+un asistente de voz con pantalla que se pega con imán al iPhone, con su carcasa para imprimir en 3D,
+su firmware, su propio servidor y su plan de negocio. Empezá por `asistente-magsafe/README.md`.
+
+Su servidor está declarado en `render.yaml` como un segundo servicio (`asistente-magsafe`), con sus
+propias variables (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `DISPOSITIVOS_PERMITIDOS`, etc.). Están
+explicadas en `asistente-magsafe/servidor/.env.example` y en `asistente-magsafe/servidor/README.md`.

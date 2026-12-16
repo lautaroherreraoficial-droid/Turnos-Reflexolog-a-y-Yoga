@@ -1,0 +1,23 @@
+{
+  "name": "asistente-magsafe-servidor",
+  "version": "0.1.0",
+  "description": "Servidor del asistente de voz: conecta el aparato (firmware xiaozhi) con Claude o ChatGPT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "prueba": "node prueba/correr-pruebas.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.21.0",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "openai": "^7.75.0",
+    "opusscript": "^0.1.1",
+    "ws": "^8.23.2"
+  }
+}
