@@ -1,0 +1,61 @@
+// Fichas de los dos aviones. Unidades SI salvo que se aclare.
+// Derivadas aerodinamicas: valores publicados en bibliografia (Roskam, "Airplane Flight Dynamics",
+// avion A) ajustados hasta reproducir los numeros del manual de cada avion (ver pruebas/).
+const PIE = 0.3048, PULG = 0.0254, LB = 0.45359237, SLUGFT2 = 1.35581795;
+
+export const AVIONES = {
+  c152: {
+    id: 'c152', nombre: 'Cessna 152', corto: 'C-152', matricula: 'LV-OKM', anio: 1979,
+    lema: 'El avión escuela. Liviano, honesto y barato: donde casi todos hacen su primer vuelo solo.',
+    motorTxt: 'Lycoming O-235-L2C · 110 HP', plazas: 2,
+    masaVacia: 1129 * LB, masaMax: 1670 * LB, piloto: 80, acomp: 70,
+    S: 160 * 0.092903, b: 33.33 * PIE, c: 4.92 * PIE,
+    I: { x: 660 * SLUGFT2, y: 900 * SLUGFT2, z: 1310 * SLUGFT2 },
+    aero: {
+      CL0: 0.31, CLa: 4.95, CLmax: 1.36, CLq: 3.9, CLad: 1.7, CLde: 0.40,
+      CD0: 0.0345, K: 0.0612, CDb: 0.17,
+      flapCL: [[0, 0], [10, 0.15], [20, 0.26], [30, 0.35]], flapCD: [[0, 0], [10, 0.013], [20, 0.032], [30, 0.066]], flapCm: [[0, 0], [10, -0.008], [20, -0.018], [30, -0.028]],
+      Cm0: 0.0, Cma: -0.92, Cmq: -12.6, Cmad: -5.2, Cmde: -1.16,
+      CYb: -0.31, CYr: 0.21, CYp: -0.037, CYdr: 0.187,
+      Clb: -0.089, Clda: 0.190, Cldr: 0.0147, yR: 0.219,
+      Cnb: 0.068, Cnr: -0.104, Cnp: -0.03, Cnda: -0.040, Cndr: -0.066,
+    },
+    defl: { eleArr: 25, eleAb: 18, ail: 20, rud: 23 },
+    helice: { D: 69 * PULG, I: 0.95, CT: [[0, .110], [.15, .1070], [.3, .1005], [.5, .0838], [.65, .0672], [.76, .0535], [.9, .034], [1.05, .010], [1.2, -.016], [1.6, -.09]], CP: [[0, .0640], [.3, .0635], [.5, .0598], [.65, .0560], [.76, .0520], [.9, .0400], [1.05, .0190], [1.2, -.006], [1.6, -.07]] },
+    motor: { hp: 110, rpm: 2550, cil: 4, fric: 0.17, ralenti: 0.19, bsfc: 0.29, aceiteMax: 6, aceiteMin: 4, rpmPrueba: 1700, caidaMag: 125, difMag: 50 },
+    comb: { usable: 24.5 * 3.78541, total: 26 * 3.78541, selector: ['CORTE', 'ABIERTO'], consumo: 23 },
+    tren: { nariz: { x: 0, y: -1.14, z: -1.14 }, der: { x: 1.155, y: -1.14, z: 0.37 }, kN: 23000, cN: 2700, kP: 42000, cP: 4800, viraje: 9, freno: 0.55, radioN: 0.17, radioP: 0.2 },
+    flaps: { det: [0, 10, 20, 30], vel: 3.2 },
+    V: { vs0: 35, vs1: 40, vr: 50, vx: 55, vy: 67, planeo: 60, vfe: 85, va: 104, vno: 111, vne: 149, aprox: [55, 65], subida: [65, 75], crucero: 95 },
+    posError: [[0, 0], [35, 43], [40, 47], [50, 53.5], [60, 61], [70, 69.5], [90, 87.5], [110, 106], [149, 143]], // KIAS -> KCAS
+    dim: { largo: 7.34, envergadura: 10.16, alto: 2.59 },
+    asi: { min: 0, max: 160, marcas: [40, 160] },
+  },
+  c172: {
+    id: 'c172', nombre: 'Cessna 172N', corto: 'C-172', matricula: 'LV-MRG', anio: 1978,
+    lema: 'El avión más fabricado de la historia. Cuatro plazas, estable y noble para viajar por la pampa.',
+    motorTxt: 'Lycoming O-320-H2AD · 160 HP', plazas: 4,
+    masaVacia: 1430 * LB, masaMax: 2300 * LB, piloto: 80, acomp: 210,
+    S: 174 * 0.092903, b: 36 * PIE, c: 4.9 * PIE,
+    I: { x: 948 * SLUGFT2, y: 1346 * SLUGFT2, z: 1967 * SLUGFT2 },
+    aero: {
+      CL0: 0.31, CLa: 5.143, CLmax: 1.58, CLq: 3.9, CLad: 1.7, CLde: 0.43,
+      CD0: 0.0308, K: 0.0565, CDb: 0.17,
+      flapCL: [[0, 0], [10, 0.16], [20, 0.29], [30, 0.39], [40, 0.46]], flapCD: [[0, 0], [10, 0.012], [20, 0.029], [30, 0.054], [40, 0.086]], flapCm: [[0, 0], [10, -0.008], [20, -0.018], [30, -0.028], [40, -0.034]],
+      Cm0: 0.0, Cma: -0.89, Cmq: -12.4, Cmad: -5.2, Cmde: -1.22,
+      CYb: -0.31, CYr: 0.21, CYp: -0.037, CYdr: 0.187,
+      Clb: -0.089, Clda: 0.178, Cldr: 0.0147, yR: 0.215,
+      Cnb: 0.065, Cnr: -0.099, Cnp: -0.03, Cnda: -0.040, Cndr: -0.0657,
+    },
+    defl: { eleArr: 28, eleAb: 23, ail: 20, rud: 16 },
+    helice: { D: 75 * PULG, I: 1.35, CT: [[0, .100], [.15, .0985], [.27, .0925], [.487, .0775], [.65, .0580], [.75, .0440], [.9, .0245], [1.05, .003], [1.2, -.019], [1.6, -.085]], CP: [[0, .0570], [.3, .0566], [.487, .0527], [.65, .0478], [.75, .0428], [.9, .0310], [1.05, .0125], [1.2, -.0085], [1.6, -.06]] },
+    motor: { hp: 160, rpm: 2700, cil: 4, fric: 0.17, ralenti: 0.19, bsfc: 0.285, aceiteMax: 6, aceiteMin: 4, rpmPrueba: 1700, caidaMag: 125, difMag: 50 },
+    comb: { usable: 40 * 3.78541, total: 43 * 3.78541, selector: ['CORTE', 'IZQUIERDO', 'AMBOS', 'DERECHO'], consumo: 32 },
+    tren: { nariz: { x: 0, y: -1.28, z: -1.22 }, der: { x: 1.275, y: -1.28, z: 0.43 }, kN: 30000, cN: 3600, kP: 58000, cP: 6600, viraje: 10, freno: 0.55, radioN: 0.18, radioP: 0.215 },
+    flaps: { det: [0, 10, 20, 30, 40], vel: 4.0 },
+    V: { vs0: 41, vs1: 47, vr: 55, vx: 59, vy: 73, planeo: 65, vfe: 85, va: 97, vno: 128, vne: 160, aprox: [55, 65], subida: [70, 80], crucero: 110 },
+    posError: [[0, 0], [41, 44.5], [47, 50], [55, 56.5], [65, 65], [80, 79], [100, 98], [120, 117], [160, 156]],
+    dim: { largo: 8.2, envergadura: 10.97, alto: 2.68 },
+    asi: { min: 0, max: 180, marcas: [40, 160] },
+  },
+};

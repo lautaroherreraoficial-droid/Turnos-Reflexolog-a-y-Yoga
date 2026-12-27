@@ -1,0 +1,20 @@
+// Particulas en GPU: la CPU solo escribe el nacimiento de cada una; el movimiento, tamaño y desvanecido los calcula el vertex shader.
+import * as THREE from 'three';
+import { U, CIELO_MUESTRA } from './glsl.js';
+export const PT = { humo: 0, polvo: 1, goma: 2, escape: 3, agua: 4, pasto: 5, chispa: 6, vapor: 7 };
+const DEF = [ // vida, tam inicial, tam final, alfa, r,g,b, arrastre viento, flotacion
+  [2.6, .35, 3.2, .34, .55, .55, .56, 1, .35], [2.4, .25, 2.4, .30, .42, .35, .25, .9, .12], [1.7, .25, 2.2, .42, .72, .73, .76, .9, .3], [1.1, .05, .5, .10, .45, .46, .50, 1, .25], [1.2, .12, .7, .35, .85, .9, .95, .5, -4], [1.1, .035, .035, .9, .16, .24, .05, .8, -5], [.7, .05, .02, 1, 9, 5, 1.6, .1, -6], [1.0, .25, .9, .10, .9, .93, 1, 1, 0]];
+export class Particulas {
+  constructor(escena, n = 4096) {
+    this.n = n; this.i = 0; const g = this.g = new THREE.BufferGeometry(); this.o = new Float32Array(n * 3); this.v = new Float32Array(n * 4); this.a = new Float32Array(n * 4); this.c = new Float32Array(n * 4); this.s = new Float32Array(n * 3); this.a.fill(-1e6); this.org = new THREE.Vector3();
+    const at = (k, d, s) => { const b = new THREE.BufferAttribute(d, s); b.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, b); return b; }; this.at = [at('position', this.o, 3), at('aV', this.v, 4), at('aA', this.a, 4), at('aC', this.c, 4), at('aS', this.s, 3)]; this.t = 0;
+    this.u = { ...U, uAlto: { value: 900 }, uTp: { value: 0 }, uVi: { value: new THREE.Vector3() } };
+    const m = new THREE.ShaderMaterial({ uniforms: this.u, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, vertexShader: `#include <common>\n#include <logdepthbuf_pars_vertex>\nattribute vec4 aV,aA,aC; attribute vec3 aS; varying vec4 vC; varying float vR; uniform float uAlto,uTp; uniform vec3 uVi;
+      void main(){ float t=uTp-aA.x, k=t/aA.y; if(k<0.||k>1.){ gl_Position=vec4(2.,2.,2.,1.); gl_PointSize=0.; return; } float ar=1.-exp(-t*1.6*aS.z); vec3 p=position+aV.xyz*(ar/(1.6*aS.z+.001))+uVi*aS.z*(t-ar/1.6)+vec3(0.,.5*aV.w*t*(aV.w<0.?t:1.),0.); vec4 mv=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*mv; gl_PointSize=clamp(mix(aS.x,aS.y,sqrt(k))*uAlto/max(.2,-mv.z),1.,420.); float f=min(1.,k*9.)*(1.-k)*(1.-k*.4); vC=vec4(aC.rgb,aC.a*f*smoothstep(.15,1.2,-mv.z)); vR=aA.z;\n#include <logdepthbuf_vertex>\n }`,
+      fragmentShader: `#include <common>\n#include <logdepthbuf_pars_fragment>\nvarying vec4 vC; varying float vR; uniform sampler2D uRuido; ${CIELO_MUESTRA}
+      void main(){ vec2 q=gl_PointCoord*2.-1.; float r=length(q); if(r>1.) discard; float n=texture2D(uRuido,gl_PointCoord*.22+vec2(fract(vR*7.31),fract(vR*3.77))).a; float a=vC.a*smoothstep(1.,.15,r+(n-.5)*.9); vec3 l=cieloEn(vec3(0.,1.,0.))*1.6+uSolCol*(.10+.10*max(uSol.y,0.)); vec3 c=vC.r>2.?vC.rgb:vC.rgb*l*.75; gl_FragColor=vec4(c*a,vC.r>2.?0.:a);\n#include <logdepthbuf_fragment>\n }` });
+    this.m = new THREE.Points(g, m); this.m.frustumCulled = false; this.m.renderOrder = 150; escena.add(this.m); this.sucio = [n, 0];
+  }
+  emitir(tipo, x, y, z, vx, vy, vz, e = 1, alfa = 1) { const d = DEF[tipo], i = this.i; this.i = (i + 1) % this.n; const R = Math.random; this.o[i * 3] = x - this.org.x; this.o[i * 3 + 1] = y; this.o[i * 3 + 2] = z - this.org.z; this.v.set([vx, vy, vz, d[8]], i * 4); this.a.set([this.t, d[0] * (.7 + .6 * R()), R() * 100, 0], i * 4); const b = .85 + .3 * R(); this.c.set([d[4] * b, d[5] * b, d[6] * b, d[3] * alfa], i * 4); this.s.set([d[1] * e, d[2] * e * (.7 + .6 * R()), d[7]], i * 3); this.dirty = true; }
+  actualizar(dt, cam, alto, viento) { this.t += dt; this.u.uTp.value = this.t; this.u.uAlto.value = alto / (2 * Math.tan(cam.fov * Math.PI / 360)); this.u.uVi.value.set(viento.x, 0, viento.z); if (this.dirty) { for (const a of this.at) a.needsUpdate = true; this.dirty = false; } const dx = cam.position.x - this.org.x, dz = cam.position.z - this.org.z; if (dx * dx + dz * dz > 4e6) { this.org.set(cam.position.x, 0, cam.position.z); this.a.fill(-1e6); this.dirty = true; } this.m.position.set(this.org.x, 0, this.org.z); }
+}
