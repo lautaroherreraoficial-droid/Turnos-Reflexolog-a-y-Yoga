@@ -60,7 +60,7 @@ export class UI {
   tjAccion() { this.tj?.accion?.(); this.g.audio.bomba(); this.$tarjeta.hidden = true; const p = this.g.puntos.find(q => q.id === 'aceite'); if (p) this.g.usar(p); }
   emergencias() { const E = this.$emer; if (!E.hidden) { E.hidden = true; return; } E.innerHTML = `<h3>Emergencias <button class="x" data-a="emergencias">Cerrar</button></h3>${EMERGENCIAS(this.g.a).map(e => `<details><summary>${e.t}</summary><ol>${e.p.map(x => `<li>${x}</li>`).join('')}</ol></details>`).join('')}`; E.hidden = false; }
   verRadio(si = this.$radio.hidden) { this.$radio.hidden = !si; this.claveR = ''; }
-  verCarta(si = this.$carta.hidden) { this.$carta.hidden = !si; if (si) this.mapa.sigue = true; }
+  verCarta(si = this.$carta.hidden) { this.$carta.hidden = !si; if (si) { this.mapa.sigue = true; this.tH = 0; } }
   confirmar() { const g = this.g, x = g.listas.confirmar(); if (x) g.confirmo(x); else if (g.puedeFin && g.s.voló) g.terminar(); else if (g.listas.item) this.aviso(g.listas.item.p ?? 'Este renglón se tilda solo cuando el mando queda como corresponde'); }
   instructor() { const g = this.g, l = g.listas.act, x = g.listas.item; if (!x) return; if (g.mandos.resolver(l, x) === false) this.aviso('Esto lo tenés que hacer vos volando'); }
   pasarLista(d) { const L = this.g.listas; L.i = clamp(L.i + +d, 0, L.L.length - 1); this.claveL = ''; }

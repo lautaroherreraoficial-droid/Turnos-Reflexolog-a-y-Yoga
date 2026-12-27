@@ -55,7 +55,7 @@ export function listasDe(a) {
     { id: 'despegue', titulo: 'Despegue normal', items: [
       { t: 'Aire caliente', r: 'FRÍO', c: 'carb', ok: a => !a.sw.carb },
       { t: 'Alineado con el eje', r: 'RUMBO DE PISTA', ok: (a, s) => s.alineado, p: 'Entrá a la pista y apuntá al centro, con el giro en el rumbo de la pista.' },
-      { t: 'Acelerador', r: 'A FONDO', c: 'gas', ok: a => a.ctl.gas > .97, p: 'Metelo parejo en 3 segundos y corregí con pedal derecho (X).' },
+      { t: 'Acelerador', r: 'A FONDO', c: 'gas', ok: a => a.ctl.gas > .97, p: 'Metelo parejo en 3 segundos y corregí con pedal derecho (D).' },
       { t: 'Rueda de nariz', r: `LEVANTAR A ${v.vr} KT`, ok: (a, s) => s.vr, p: 'Con la velocidad viva, tirá suave (flecha abajo) y esperá: el avión se va solo.' },
       { t: 'Ascenso inicial', r: `${v.subida[0]} A ${v.subida[1]} KT`, ok: (a, s) => !a.enSuelo && a.agl > 60 && a.inst.ias > v.subida[0] - 4 && a.inst.ias < v.subida[1] + 8, p: `Se regula con la nariz. Mejor régimen de ascenso: ${v.vy} nudos.` }] },
     { id: 'ascenso', titulo: 'Ascenso', items: [
