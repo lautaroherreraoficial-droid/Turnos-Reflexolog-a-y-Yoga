@@ -13,6 +13,9 @@ y anota el vuelo en tu libreta.
 **La forma más fácil:** doble clic en `PampaVFR.html`. Se abre en Chrome o Edge y no necesita internet
 ni instalar nada.
 
+**Si lo estás viendo desde el link de Claude:** en el menú principal tocá *Descargar a mi PC*. Baja ese
+mismo `PampaVFR.html`.
+
 **Como programa de Windows:** descomprimí `PampaVFR-Windows.zip` en una carpeta y abrí `PampaVFR.exe`.
 La primera vez Windows puede decir "Windows protegió su PC", porque el programa no tiene firma digital
 paga. Tocá *Más información* → *Ejecutar de todas formas*. Con F11 salís de pantalla completa.

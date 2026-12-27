@@ -37,3 +37,4 @@ kbd{display:inline-block;min-width:22px;padding:0 6px;margin-right:3px;font-size
 
 #lista li.mas{color:var(--sua);font-size:13px;padding-top:2px;padding-bottom:2px}#lista li.mas::before{display:none}
 @media(max-height:820px){#ui #mapaR{height:190px}#ui #perfil{height:110px}}
+@media(max-height:780px){#ui #menu{padding:4vh 6vw;overflow:auto;gap:14px}#ui #menu nav{gap:6px}#ui #menu button{font-size:19px;padding:7px 16px;flex:none}#ui #menu h1{font-size:64px}}
