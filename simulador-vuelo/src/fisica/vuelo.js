@@ -96,7 +96,7 @@ export class Avion {
     let Fu = L * sa - Dg * ca + T, Fw = -L * ca - Dg * sa, Fv = CY * qbar * S - Dg * Math.sin(beta) * .3;
     const qe = qbar + .24 * qh, qr = qbar + .34 * qh, ef = 1 - .45 * this.perdida;
     let Ml = (wi.cl - wd.cl) / 2 * qbar * S * yR + qbar * S * b * (A.Clb * beta * (1 + .4 * CLw) - .06 * P * bv * this.perdida + A.Clda * da * ef) + A.Cldr * dr * qr * S * b - M.torque * .85;
-    let Mm = qbar * S * c * (A.Cm0 + A.Cma * alfa + tabla(A.flapCm, fl) - this.perdida * .16 + (A.Cmq * this.qq + A.Cmad * this.alfaP) * cv) + A.Cmde * de * qe * S * c + A.Cmq * this.qq * .35 * c * c * S * .5 * at.rho * Math.sqrt(2 * qh / at.rho + 1) * .5;
+    let Mm = qbar * S * c * (A.Cm0 + A.Cma * alfa + tabla(A.flapCm, fl) - this.perdida * .16 * (alfa < 0 ? -1 : 1) + (A.Cmq * this.qq + A.Cmad * this.alfaP) * cv) + A.Cmde * de * qe * S * c + A.Cmq * this.qq * .35 * c * c * S * .5 * at.rho * Math.sqrt(2 * qh / at.rho + 1) * .5;
     let Mn = qbar * S * b * (A.Cnb * beta * (1 - .5 * this.perdida) + (A.Cnp * P * CLw * 1.6 + A.Cnr * Rr) * bv + A.Cnda * da * CLw * 1.6) - A.Cndr * dr * qr * S * b;
     // estela helicoidal + factor P: el avion quiere irse a la izquierda con potencia
     const guin = -Math.max(0, T) * (.125 / (1 + (V / 30) ** 2) + .16 * clamp(alfa, 0, .3)) - this.rr * qh * S * .12 * b * .12; Mn += guin;
@@ -142,13 +142,13 @@ export class Avion {
     const lim = 1.15 / (1 + (V / 7) ** 2); this.angNariz = acercar(this.angNariz ?? 0, (this.ctl.rud * D.tren.viraje * RAD * 2.2) * lim, dt * 2.2);
     if (this.pre.barra) this.angNariz = this.remolque?.ang ?? 0;
     // --- estructura
-    const e = D.dim.envergadura / 2, pts = [[0, .1, D.dim.largo * .62, 'cola'], [-e, .72, .1, 'ala'], [e, .72, .1, 'ala'], [0, -.45 - D.helice.D * .32, -D.dim.largo * .28, 'helice'], [0, .95, .2, 'techo']];
+    const e = D.dim.envergadura / 2, pts = [[0, .1, D.dim.largo * .62, 'cola'], [-e, .72, .1, 'ala'], [e, .72, .1, 'ala'], [0, D.helice.y - D.helice.D / 2, D.helice.z, 'helice'], [0, .95, .2, 'techo']];
     for (const [gx, gy, gz, n] of pts) {
       const wx = pos.x + R[0] * gx + R[1] * gy + R[2] * gz, wy = pos.y + R[3] * gx + R[4] * gy + R[5] * gz, wz = pos.z + R[6] * gx + R[7] * gy + R[8] * gz, hs = this.mundo.suelo(wx, wz);
       if (wy < hs) {
         if (n === 'cola' && V < 45 && vel.y > -4) { const F = (hs - wy) * 60000; const FY = F * R[4], FZ = F * R[5], FX = F * R[3]; Fx += FX; Fy += FY; Fz += FZ; Mx += gy * FZ - gz * FY; My += gz * FX - gx * FZ; Mz += gx * FY - gy * FX; if (!this.golpeCola) { this.golpeCola = true; this.evento('cola'); } }
         else this.accidente({ cola: 'La cola pegó contra el suelo.', ala: 'Una punta de ala tocó el suelo.', helice: 'La hélice pegó contra el suelo.', techo: 'El avión capotó.' }[n]);
-      } else if (this.mundo.choca && V > .5 && this.mundo.choca(wx, wy, wz)) { if (V > 4) this.accidente('Chocaste contra una construcción.'); else { vel.x *= -.2; vel.z *= -.2; } }
+      } else if (this.mundo.choca && vel.x * vel.x + vel.y * vel.y + vel.z * vel.z > .01 && this.mundo.choca(wx, wy, wz)) { if (Math.hypot(vel.x, vel.y, vel.z) > 3) this.accidente('Chocaste contra una construcción.'); else { vel.x *= -.2; vel.z *= -.2; } }
     }
     // --- remolque a mano / amarres
     if (this.remolque) { const t = this.remolque; const gz = tr.nariz.z - .6, f = 1; Fx += t.fx * f; Fz += t.fz * f; My += gz * t.fx * f; }
