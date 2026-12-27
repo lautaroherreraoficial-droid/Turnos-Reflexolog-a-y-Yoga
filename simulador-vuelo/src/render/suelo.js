@@ -41,7 +41,7 @@ vec3 ciudad(vec2 p,float px,float den,vec4 n1,out float luz){
   float a; zonaU(p,a); vec2 q=rot(p,a); vec2 C=vec2(112.,104.); vec2 id=floor(q/C),f=q-id*C; vec2 b=min(f,C-f); float ca=min(b.x,b.y); ivec2 I=ivec2(id);
   vec3 med=mix(vec3(.105,.098,.070),vec3(.150,.140,.125),den); float lod=smoothstep(2.5,16.,px);
   vec2 L=vec2(11.,26.); vec2 g=f; if(b.y>26.||b.x<b.y){ g=f.yx; } vec2 li=floor(g/L), lf=g-li*L; ivec2 K=I*13+ivec2(li)+ivec2(b.x<b.y?7:0,0); float t=az(K,1),t2=az(K,2),t3=az(K,3);
-  vec3 te=t<.30?vec3(.225,.215,.20):t<.52?vec3(.235,.105,.062):t<.70?vec3(.13,.125,.12):t<.84?vec3(.38,.375,.36):vec3(.19,.12,.08); te*=.72+.5*t2; float ed=step(1.-(.25+.7*den),t3); 
+  vec3 te=t<.30?vec3(.225,.215,.20):t<.52?vec3(.235,.105,.062):t<.70?vec3(.13,.125,.12):t<.84?vec3(.38,.375,.36):vec3(.19,.12,.08); te*=.72+.5*t2; float ed=step(1.-(.25+.7*den),t3)*smoothstep(450.,1100.,length(vRel)); 
   vec3 pt=vec3(.062,.088,.028)*(.7+.7*n1.g); vec3 c=mix(pt,te,ed*step(1.2,lf.x)*step(3.,lf.y)*.96); float cen=smoothstep(30.,40.,ca); c=mix(c,pt*1.1,cen*.7);
   float plaza=step(.955,az(I,5)); c=mix(c,vec3(.055,.090,.026)*(.8+.5*n1.g),plaza*step(8.,ca));
   float w=max(px,.5); float ve=1.-smoothstep(7.5,7.5+w,ca), as=1.-smoothstep(4.6,4.6+w,ca); c=mix(c,vec3(.20,.195,.18),ve); c=mix(c,vec3(.088,.088,.090),as); float ab=smoothstep(.53,.68,n1.g+.10*(1.-den)); c=mix(c,vec3(.030,.052,.016),ab*(1.-smoothstep(9.,11.,ca))*smoothstep(4.5,6.,ca)*.9);

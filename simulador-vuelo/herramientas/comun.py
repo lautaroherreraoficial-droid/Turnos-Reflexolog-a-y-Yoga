@@ -1,3 +1,4 @@
+# Lectura directa de Overture Maps (S3 publico) con duckdb. Orden: extraer_1 a extraer_4 y despues hornear_mundo.py
 import duckdb,glob,os,site,re,urllib.request
 def con():
     c=duckdb.connect(config={'allow_unsigned_extensions':'true'})
@@ -5,7 +6,9 @@ def con():
     c.execute(f"LOAD '{p[0]}'")
     px=os.environ.get('HTTPS_PROXY')
     if px: c.execute(f"SET http_proxy='{px.replace('http://','')}'")
-    c.execute("SET ca_cert_file='/root/.ccr/ca-bundle.crt'"); c.execute("SET http_retries=8"); c.execute("SET threads=16")
+    ca=os.environ.get('SSL_CERT_FILE')
+    if ca: c.execute(f"SET ca_cert_file='{ca}'")
+    c.execute("SET http_retries=8"); c.execute("SET threads=16")
     return c
 R='release/2026-12-16.0/'
 def urls(t):

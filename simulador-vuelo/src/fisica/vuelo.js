@@ -32,7 +32,7 @@ export class Avion {
     this.pos.x = x; this.pos.z = z; const s = this.mundo.suelo(x, z); this.act();
     const v = kt * KT; this.vel.x = -this.R[2] * v; this.vel.z = -this.R[8] * v; this.vel.y = 0;
     const est = this.masa * G, t = this.def.tren; this.pos.y = alt === null ? s - t.der.y - est * .37 / t.kP : alt; this.enSuelo = alt === null;
-    this.inst.rumboGiro = norm360(rumbo - DECLINACION); this.giroErr = 0; this.pAlt = null; this.alfa = this.alfaP = 0;
+    this.inst.rumboGiro = norm360(rumbo - DECLINACION); this.giroErr = 0; this.pAlt = null; this.alfa = this.alfaP = 0; this.inst.ias = kt; this.inst.vsi = 0;
     this.ruedas.forEach(w => { w.bx = w.by = 0; w.ant = 0; });
   }
   act() {
@@ -95,7 +95,7 @@ export class Avion {
     const sa = Math.sin(alfa), ca = Math.cos(alfa), L = CL * qbar * S, Dg = CD * qbar * S;
     let Fu = L * sa - Dg * ca + T, Fw = -L * ca - Dg * sa, Fv = CY * qbar * S - Dg * Math.sin(beta) * .3;
     const qe = qbar + .24 * qh, qr = qbar + .34 * qh, ef = 1 - .45 * this.perdida;
-    let Ml = (wi.cl - wd.cl) / 2 * qbar * S * yR + qbar * S * b * (A.Clb * beta * (1 + .4 * CLw) - .06 * P * bv * this.perdida + A.Clda * da * ef) + A.Cldr * dr * qr * S * b - M.torque * .85;
+    let Ml = (wi.cl - wd.cl) / 2 * qbar * S * yR + qbar * S * b * (A.Clb * beta * (1 + .4 * CLw) - .06 * P * bv * this.perdida + A.Clda * da * ef) + A.Cldr * dr * qr * S * b - M.torque * .42 + qbar * S * b * .0004;
     let Mm = qbar * S * c * (A.Cm0 + A.Cma * alfa + tabla(A.flapCm, fl) - this.perdida * .16 * (alfa < 0 ? -1 : 1) + (A.Cmq * this.qq + A.Cmad * this.alfaP) * cv) + A.Cmde * de * qe * S * c + A.Cmq * this.qq * .35 * c * c * S * .5 * at.rho * Math.sqrt(2 * qh / at.rho + 1) * .5;
     let Mn = qbar * S * b * (A.Cnb * beta * (1 - .5 * this.perdida) + (A.Cnp * P * CLw * 1.6 + A.Cnr * Rr) * bv + A.Cnda * da * CLw * 1.6) - A.Cndr * dr * qr * S * b;
     // estela helicoidal + factor P: el avion quiere irse a la izquierda con potencia

@@ -17,8 +17,8 @@ acceso a Notion, leelos también.
 
 ## Qué hay en el repo
 
-Dos cosas independientes servidas por el mismo servidor Express (`src/server.js`, Node con ES
-modules, sin build):
+Tres cosas independientes. Las dos primeras las sirve el mismo servidor Express (`src/server.js`, Node
+con ES modules, sin build); la tercera es un juego aparte que no usa ese servidor:
 
 1. **Turnos (lo principal)**
    - Bot de WhatsApp (WhatsApp Cloud API de Meta): el cliente escribe, el bot pregunta servicio →
@@ -40,6 +40,15 @@ modules, sin build):
      Movimientos** vía `/api/finanzas` (`src/finanzasApi.js`, `src/notionFinanzas.js`), protegido
      por `FINANZAS_TOKEN`. El token de Notion nunca va al navegador.
    - Se publica también en GitHub Pages con `.github/workflows/pages.yml` (solo `finanzas/`).
+
+3. **Pampa VFR, simulador de vuelo** (`simulador-vuelo/`)
+   - No tiene nada que ver con los turnos ni con las finanzas. Es para Lautaro: Cessna 152 y 172N sobre
+     Buenos Aires, del hangar al aterrizaje. Leé `simulador-vuelo/README.md`.
+   - Tiene su propio `package.json` y su propio paso de build (esbuild), solo dentro de esa carpeta:
+     genera un único HTML sin conexión en `dist/` (ignorado por git) y un `.exe` con Electron.
+   - Three.js con todo procedural. La física se prueba con `npm run probar`: si tocás `src/fisica`,
+     tiene que seguir dando "Todo dentro de tolerancia" y los cuatro vuelos en OK.
+   - No copiar datos ni código de JSBSim C172P (no permite venta) y mantener el crédito a OpenStreetMap.
 
 ## Cómo correrlo
 
@@ -67,13 +76,15 @@ explicadas en `.env.example`.
 
 ## Estado actual
 
-_Última actualización: 2026-10-11_
+_Última actualización: 2026-12-27_
 
 Hecho:
 - Código del bot, la web pública, el panel `/admin` y el dashboard `/finanzas` completos y
   probados localmente.
 - Base "Movimientos" creada en Notion y sincronización implementada.
 - Workflow de GitHub Pages para el dashboard.
+- Simulador de vuelo Pampa VFR (`simulador-vuelo/`): juego completo, probado por software (sin placa de
+  video real) y empaquetado para Windows sin haberlo podido abrir en Windows.
 
 Pendiente (lo hace Lautaro, no se resuelve con código):
 - Crear la app en Meta y conseguir las credenciales de WhatsApp.
@@ -88,4 +99,6 @@ Pendiente en el código antes de recibir clientes reales:
 - Confirmar `duracionTurnoMinutos`.
 
 Ideas a futuro (sin decidir):
+- Simulador: medir rendimiento en la PC de Lautaro, cotejar listas con el manual original, mudarlo a su
+  propio repositorio.
 - Guardar las sesiones del bot en una base en vez de en memoria si crece el volumen.

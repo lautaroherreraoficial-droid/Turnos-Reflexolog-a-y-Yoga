@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Convierte los datos reales (Overture Maps / OpenStreetMap + OurAirports) en los archivos
 compactos que lee el simulador: src/datos/mundo.json y las mascaras PNG.
-Uso: python3 hornear_mundo.py <carpeta con los .parquet de extraer_overture.py> <carpeta ourairports-data>"""
+Uso: python3 hornear_mundo.py <carpeta con los .parquet de extraer_1 a extraer_4> <carpeta ourairports-data>"""
 import sys, json, math, os
 import duckdb, numpy as np
 from shapely import wkb

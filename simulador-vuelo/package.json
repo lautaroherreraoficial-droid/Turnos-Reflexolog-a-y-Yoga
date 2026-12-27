@@ -8,7 +8,7 @@
   "scripts": {
     "construir": "node construir.mjs",
     "ver": "node construir.mjs --servir",
-    "probar": "node pruebas/manual.mjs",
+    "probar": "node pruebas/manual.mjs && node pruebas/vuelo.mjs",
     "escritorio": "node construir.mjs && electron .",
     "exe": "node construir.mjs && node escritorio/empaquetar.mjs"
   },
@@ -18,6 +18,8 @@
     "three": "^0.188.0"
   },
   "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "electron": "^45.8.2",
     "esbuild": "^0.28.2"
   }
 }
