@@ -17,7 +17,7 @@ export class Radio {
   decirYo(ap, t, tipo) { const a = this.g.a; a.com.act = this.frec(ap, tipo); a.tx = true; this.luego(2.2, () => { a.tx = false; }); this.msj('yo', this.mat, t); }
   torre(ap, t, fn, s = 3.4) { this.ocup = true; this.luego(s, () => { this.ocup = false; this.msj('torre', ap.torre, t); fn?.(); }); }
   opciones() {
-    const g = this.g, a = g.a, m = this.mat, S = g.s, o = [], sal = g.salAp, lle = g.lleAp, d = Math.hypot(a.pos.x - lle.x, a.pos.z - lle.z) / 1000, ds = Math.hypot(a.pos.x - sal.x, a.pos.z - sal.z) / 1000; if (!this.ok()) return [{ t: 'La radio está apagada: conectá Master y la perilla COM', no: true }]; if (this.ocup) return [{ t: 'Esperá: la torre está respondiendo…', no: true }];
+    const g = this.g, a = g.a, m = this.mat, S = g.s, o = [], sal = g.salAp, lle = g.lleAp, d = Math.hypot(a.pos.x - lle.x, a.pos.z - lle.z) / 1000, ds = Math.hypot(a.pos.x - sal.x, a.pos.z - sal.z) / 1000; if (!this.ok()) return [{ t: a.def.jet ? 'La radio está apagada: conectá las baterías' : 'La radio está apagada: conectá Master y la perilla COM', no: true }]; if (this.ocup) return [{ t: 'Esperá: la torre está respondiendo…', no: true }];
     const add = (t, f) => o.push({ t, f }), qnh = `QNH ${Math.round(g.m.atm.qnh)}`, alt = Math.round(a.inst.alt / 100) * 100;
     if (!S.voló) {
       const p = g.sal.id; if (sal.tipo === 'torre') {
@@ -25,7 +25,7 @@ export class Radio {
         if (this.est === 'rodando') add(`Notificar listo en punto de espera ${p}`, () => { this.decirYo(sal, `${m}, en punto de espera pista ${p}, listo.`, 'TWR'); this.torre(sal, `${m}, ${this.viento()}, pista ${p}, autorizado a despegar.`, () => { this.est = 'autorizado'; S.despegueOk = true; g.mostrarEntrada(); setTimeout(() => this.msj('yo', m, `Autorizado a despegar pista ${p}, ${m}.`), 2600); }); });
         if (this.est !== 'plataforma') add('Repetir información', () => { this.decirYo(sal, `${m}, repita, por favor.`, 'TWR'); this.torre(sal, `${m}, pista en uso ${p}, ${this.viento()}, ${qnh}.`); });
       } else {
-        if (this.est === 'plataforma') add('Avisar que iniciás el rodaje', () => { this.decirYo(sal, `${sal.nombre} tránsito, ${m}, Cessna ${a.def.corto.slice(2)}, inicia rodaje desde hangares a cabecera ${p}.`); this.est = 'rodando'; S.rodajeOk = true; g.trazarRodaje(); });
+        if (this.est === 'plataforma') add('Avisar que iniciás el rodaje', () => { this.decirYo(sal, `${sal.nombre} tránsito, ${m}, ${a.def.jet ? 'Vision Jet' : 'Cessna ' + a.def.corto.slice(2)}, inicia rodaje desde hangares a cabecera ${p}.`); this.est = 'rodando'; S.rodajeOk = true; g.trazarRodaje(); });
         if (this.est === 'rodando') add(`Avisar que entrás a pista ${p}`, () => { this.decirYo(sal, `${sal.nombre} tránsito, ${m}, ingresa y despega pista ${p}, sale con rumbo ${lle.nombre}.`); this.est = 'autorizado'; S.despegueOk = true; g.mostrarEntrada(); });
       }
     } else if (!S.toque || !a.enSuelo) {

@@ -5,7 +5,9 @@ export class Auto {
   activar(rumbo, alt) { this.on = true; this.rumbo = rumbo; this.alt = alt; this.iP = this.a.ctl.ele; this.iV = 0; this.pitch = this.a.cabeceo; }
   // cabeceo deseado (grados) -> profundor
   cabecear(p, dt) { const a = this.a, e = p - a.cabeceo, q = a.qq / RAD, k = a.def.jet ? clamp(105 / Math.max(60, a.inst.ias), .95, 1.5) * .8 : clamp(70 / Math.max(35, a.inst.ias), .5, 1.6); this.iP = clamp(this.iP + e * dt * .05 * k, -.8, .8); a.ctl.ele = clamp(e * .055 * k - q * .030 * k + this.iP, -1, 1); }
-  alabear(b, dt) { const a = this.a, k = a.def.jet ? clamp(105 / Math.max(60, a.inst.ias), .9, 1.5) : clamp(75 / Math.max(35, a.inst.ias), .5, 1.8), e = b - a.alabeo; this.iB = clamp(this.iB + e * dt * .004, -.2, .2); a.ctl.ail = clamp(e * .022 * k - a.p / RAD * .012 * k + this.iB, -1, 1); a.ctl.rud = clamp(tender(a.ctl.rud, clamp(a.beta / RAD * .10 + a.inst.bola * .25 - a.rr * .0, -.6, .6), 3, dt), -1, 1); }
+  alabear(b, dt) { const a = this.a, k = a.def.jet ? clamp(105 / Math.max(60, a.inst.ias), .9, 1.5) : clamp(75 / Math.max(35, a.inst.ias), .5, 1.8), e = b - a.alabeo; this.iB = clamp(this.iB + e * dt * .004, -.2, .2); a.ctl.ail = clamp(e * .022 * k - a.p / RAD * .012 * k + this.iB, -1, 1);
+    // pedales: coordina el viraje y amortigua la guinada (sin esto la cola va y viene con viento)
+    const rc = 9.81 / Math.max(25, a.V) * Math.sin(a.alabeo * RAD); a.ctl.rud = clamp(tender(a.ctl.rud, clamp(a.beta / RAD * .03 - (a.rr - rc) / RAD * .05, -.5, .5), 8, dt), -1, 1); }
   virar(r, dt, max = 20) { this.alabear(clamp(angDif(r, this.a.rumbo) * 1.1, -max, max), dt); }
   // altura por cabeceo (limita segun velocidad)
   altura(alt, dt, vsMax = 700) { this.vs(clamp((alt - this.a.inst.alt) * 4, -vsMax, vsMax), dt); }
