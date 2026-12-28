@@ -1,4 +1,4 @@
-// Fichas de los dos aviones. Unidades SI salvo que se aclare.
+// Fichas de los tres aviones. Unidades SI salvo que se aclare.
 // Derivadas aerodinamicas: valores publicados en bibliografia (Roskam, "Airplane Flight Dynamics",
 // avion A) ajustados hasta reproducir los numeros del manual de cada avion (ver pruebas/).
 const PIE = 0.3048, PULG = 0.0254, LB = 0.45359237, SLUGFT2 = 1.35581795;
@@ -57,5 +57,33 @@ export const AVIONES = {
     posError: [[0, 0], [41, 44.5], [47, 50], [55, 56.5], [65, 65], [80, 79], [100, 98], [120, 117], [160, 156]],
     dim: { largo: 8.2, envergadura: 10.97, alto: 2.68 },
     asi: { min: 0, max: 180, marcas: [40, 160] },
+  },
+  // Vision Jet: numeros publicados en notas de prensa especializada y fichas de operador, no del manual del avion.
+  sf50: {
+    id: 'sf50', jet: true, nombre: 'Cirrus Vision Jet', corto: 'SF50', matricula: 'LV-PVJ', anio: 2021,
+    lema: 'El jet privado que vuela su propio dueño. Un solo motor, pantallas y un paracaídas para el avión entero.',
+    motorTxt: 'Williams FJ33-5A · 1.846 lb', plazas: 7,
+    masaVacia: 3572 * LB, masaMax: 6000 * LB, piloto: 85, acomp: 85,
+    S: 195.7 * 0.092903, b: 38.67 * PIE, c: 5.35 * PIE,
+    I: { x: 4400 * SLUGFT2, y: 6900 * SLUGFT2, z: 9600 * SLUGFT2 },
+    aero: {
+      CL0: 0.24, CLa: 5.35, CLmax: 1.38, CLq: 6.0, CLad: 1.8, CLde: 0.42,
+      CD0: 0.0262, K: 0.0530, CDb: 0.25, CDtren: 0.026,
+      flapCL: [[0, 0], [15, 0.33], [39, 0.70]], flapCD: [[0, 0], [15, 0.019], [39, 0.074]], flapCm: [[0, 0], [15, -0.022], [39, -0.050]],
+      Cm0: 0.0, Cma: -1.05, Cmq: -17, Cmad: -6.0, Cmde: -1.35,
+      CYb: -0.55, CYr: 0.28, CYp: -0.05, CYdr: 0.16,
+      Clb: -0.095, Clda: 0.165, Cldr: 0.006, yR: 0.215,
+      Cnb: 0.100, Cnr: -0.19, Cnp: -0.03, Cnda: -0.012, Cndr: -0.080,
+    },
+    defl: { eleArr: 24, eleAb: 16, ail: 20, rud: 20 },
+    motor: { jet: true, empuje: 8211, brazo: .12, ralenti: 30, n1Max: 99, rpm: 3000, aceiteMax: 4, aceiteMin: 2.5, mct: .92 },
+    comb: { usable: 296 * 3.78541, total: 302 * 3.78541, selector: ['CORTE', 'AMBOS'], consumo: 270, dens: .80 },
+    tren: { nariz: { x: 0, y: -1.265, z: -2.72 }, der: { x: 1.74, y: -1.25, z: 0.46 }, kN: 78000, cN: 9500, kP: 145000, cP: 17500, viraje: 11, freno: 0.62, radioN: 0.19, radioP: 0.235, escamotea: true, tiempo: 6 },
+    flaps: { det: [0, 15, 39], nom: ['0 %', '50 %', '100 %'], vel: 4.5, lim: [[0, 250], [2, 190], [15, 190], [16, 188], [39, 150]] },
+    V: { vs0: 67, vs1: 82, vr: 90, vx: 110, vy: 150, planeo: 125, vfe: 150, va: 160, vno: 235, vne: 250, vle: 210, vlr: 150, aprox: [85, 95], subida: [150, 170], crucero: 230 },
+    posError: [[0, 0], [60, 61], [90, 90], [150, 149.5], [250, 249]],
+    dim: { largo: 9.42, envergadura: 11.79, alto: 3.28 },
+    puntos: [[0, .02, 4.55, 'cola'], [-5.85, -.10, .75, 'ala'], [5.85, -.10, .75, 'ala'], [0, -.42, -3.85, 'nariz'], [0, .98, .1, 'techo'], [0, -.74, .3, 'panza']],
+    asi: { min: 0, max: 270, marcas: [40, 260] },
   },
 };
