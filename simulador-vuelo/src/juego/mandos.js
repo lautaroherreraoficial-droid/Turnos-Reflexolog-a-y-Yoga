@@ -24,7 +24,7 @@ export class Mandos {
       case 'xpdr': s.xpdr = (s.xpdr + 1) % 3; clic(); break;
       case 'puertas': s.puertas = !s.puertas; au?.puerta?.(); break;
       case 'cinturones': s.cinturones = !s.cinturones; clic('llave'); break;
-      case 'traba': case 'yugo': a.pre.traba = !a.pre.traba; clic('llave'); break;
+      case 'traba': case 'yugo': if (!a.pre.traba && !a.enSuelo) break; a.pre.traba = !a.pre.traba; clic('llave'); break; // en vuelo solo se puede sacar
       case 'gas': case 'mezcla': case 'obs': break;
     }
   }

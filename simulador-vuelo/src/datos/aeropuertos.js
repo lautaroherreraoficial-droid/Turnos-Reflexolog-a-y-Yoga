@@ -9,7 +9,7 @@ export const AERODROMOS = {
     hangar: { x: 116, z: -19, rumbo: 247.8 }, info: 'Campo de aeroclubes y aviación experimental. Pista de pasto, sin torre: se vuela por aviso en frecuencia.' },
   SAEZ: { id: 'SAEZ', nombre: 'Ezeiza', largo: 'Aeropuerto Internacional Ministro Pistarini', oaci: 'SAEZ', elev: 67, torre: 'Torre Ezeiza', tipo: 'torre', torreXZ: [185, -835], frec: { TWR: '118.60', APP: '119.90', GND: '121.75', ATIS: '127.80' },
     pistas: [{ a: '11', b: '29', A: [-34.81905, -58.55344], B: [-34.82535, -58.51825], ancho: 60, sup: 'asfalto', luces: true, papi: true, aprox: true }, { a: '17', b: '35', A: [-34.80827, -58.53394], B: [-34.8352, -58.52459], ancho: 45, sup: 'asfalto', luces: true, papi: true, aprox: true }],
-    info: 'El aeropuerto internacional más grande del país. Pistas enormes: tu Cessna entra diez veces.' },
+    info: 'El aeropuerto internacional más grande del país. Pistas enormes: tu avión entra varias veces.' },
   SABE: { id: 'SABE', nombre: 'Aeroparque', largo: 'Aeroparque Jorge Newbery', oaci: 'SABE', elev: 18, torre: 'Torre Aeroparque', tipo: 'torre', torreXZ: [70, -300], frec: { TWR: '118.85', APP: '120.60', GND: '121.90', ATIS: '127.60' },
     pistas: [{ a: '13', b: '31', A: [-34.55227, -58.42829], B: [-34.56569, -58.40419], ancho: 60, sup: 'hormigon', luces: true, papi: true, aprox: true, despA: 330, despB: 330 }],
     info: 'Pegado al Río de la Plata y a la ciudad. La aproximación más linda de Buenos Aires.' },

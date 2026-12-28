@@ -50,14 +50,15 @@ export class Avion {
   get alabeo() { return Math.atan2(-this.R[3], this.R[4]) / RAD; } // + a la derecha
   get agl() { return this.pos.y + this.def.tren.der.y - this.mundo.suelo(this.pos.x, this.pos.z); }
   evento(t, d = {}) { this.eventos.push({ t, ...d }); }
-  accidente(m) { if (this.estado === 'ok') { this.estado = 'accidente'; this.motivo = m; this.motor.anda = false; this.evento('accidente', { m }); } }
+  bajoCaps() { this.estado = 'paracaidas'; this.motivo = 'Bajaste colgado del paracaídas. El avión no vuela más, pero todos salieron caminando.'; this.motor.anda = false; this.evento('accidente', { m: this.motivo, caps: true }); }
+  accidente(m) { if (this.estado === 'ok') { if (this.caps > 4.8) { this.bajoCaps(); return; } this.estado = 'accidente'; this.motivo = m; this.motor.anda = false; this.evento('accidente', { m }); } }
 
   avanzar(dt) {
     const N = Math.max(1, Math.round(dt * 240)), h = dt / N;
     this.mandos(dt); for (let i = 0; i < N; i++) this.paso(h); this.sistemas(dt); this.instrumentos(dt); this.t += dt;
   }
   mandos(dt) {
-    const c = this.ctl, d = this.def.defl, s = this.sup, tr = this.pre.traba && this.V < 60;
+    const c = this.ctl, d = this.def.defl, s = this.sup, tr = this.pre.traba && !this.def.jet && this.V < 60;
     // fuerzas en el comando: con velocidad las superficies cuestan mas
     const e = tr ? 4 : c.ele > 0 ? c.ele * d.eleArr : c.ele * d.eleAb; // + = tirar (nariz arriba)
     const vel = 90 * dt, k = this.def.jet ? clamp((105 / Math.max(105, this.cas)) ** 2, .10, 1) : 1; // en el jet el mando se endurece con la velocidad
@@ -162,7 +163,7 @@ export class Avion {
       const ab = suave(.8, 5.5, this.caps), cds = 14 + 590 * ab * ab, F = Math.min(.5 * at.rho * V * V * cds * suave(0, .8, this.caps), m * G * 3), kv = V > .5 ? F / V : 0, py = 2.2, pz = .9 * (1 - ab);
       const cx = -(R[0] * rx + R[3] * ry + R[6] * rz) * kv, cy = -(R[1] * rx + R[4] * ry + R[7] * rz) * kv, cz = -(R[2] * rx + R[5] * ry + R[8] * rz) * kv; Fx += cx; Fy += cy; Fz += cz; Mx += py * cz - pz * cy; My += pz * cx; Mz += -py * cx;
       const am = 9000 * ab + 1500; Mx -= this.qq * am * 3; My += this.rr * am * 3; Mz += this.p * am * 3;
-      if (agl < 2 && this.caps > 1 && (this.enSuelo || agl < 1.2)) { if (ab > .8) { this.estado = 'paracaidas'; this.motivo = 'Bajaste colgado del paracaídas. El avión no vuela más, pero todos salieron caminando.'; M.anda = false; this.evento('accidente', { m: this.motivo, caps: true }); } else this.accidente('El paracaídas no llegó a abrirse: se tiró demasiado bajo.'); return; }
+      if (agl < 2 && this.caps > 1 && (this.enSuelo || agl < 1.2)) { if (ab > .8) this.bajoCaps(); else this.accidente('El paracaídas no llegó a abrirse: se tiró demasiado bajo.'); return; }
     }
     // --- integracion
     const gX = -G * R[3] * m, gY = -G * R[4] * m, gZ = -G * R[5] * m; this.nz = Fy / (m * G); this.ny = Fx / (m * G); this.nx = -Fz / (m * G);
