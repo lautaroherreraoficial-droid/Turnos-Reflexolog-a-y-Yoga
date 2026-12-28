@@ -1,12 +1,14 @@
 # Pampa VFR
 
-Simulador de vuelo sobre Buenos Aires con los dos Cessna de escuela más comunes: el **152** (LV-OKM)
-y el **172N** (LV-MRG). Arranca en el hangar: hacés la inspección, sacás el avión a mano, seguís las
+Simulador de vuelo sobre Buenos Aires con tres aviones: los dos Cessna de escuela más comunes, el
+**152** (LV-OKM) y el **172N** (LV-MRG), y un jet privado de los que maneja su propio dueño, el
+**Cirrus Vision Jet** (LV-PVJ). Arranca en el hangar: hacés la inspección, sacás el avión a mano, seguís las
 listas de chequeo, hablás por radio, rodás, despegás, navegás y aterrizás. Al final te pone un puntaje
 y anota el vuelo en tu libreta.
 
 - **Salís de:** Morón o General Rodríguez.
 - **Volás a:** Ezeiza, Aeroparque, Chivilcoy, Chascomús, o hacés circuitos en el mismo lugar.
+- **El jet** solo usa pistas largas de asfalto: sale de Morón y va a Ezeiza, Aeroparque o Chascomús.
 
 ## Cómo abrirlo
 
@@ -40,6 +42,23 @@ calidad en *Opciones → Calidad gráfica*. El juego también baja solo la nitid
 ¿Te trabaste? **Mayús + Enter** hace que el instructor resuelva ese renglón de la lista. Con **O** toma
 los mandos y vuela él, incluso el aterrizaje. Con **O** otra vez, te los devuelve.
 
+## Tu primer vuelo en jet
+
+Primero hacé un par de vuelos en Cessna. El Vision Jet va al doble de velocidad y todo pasa más rápido.
+
+1. En el menú principal, *Vuelo rápido en jet* te deja en la cabecera de Morón, listo para Aeroparque.
+2. **W** a fondo. A unos 90 nudos levantá la nariz suave con la **flecha abajo**.
+3. Cuando estés subiendo, guardá las ruedas con **H** y los flaps con **R**.
+4. Al nivelar sacá potencia: es muy fácil pasarse de velocidad.
+5. Empezá a frenar unos 20 km antes. Flaps por debajo de 190 nudos y ruedas (**H**) por debajo de 210.
+6. Final a unos 85 nudos. Mirá que haya **tres luces verdes** antes de tocar.
+
+**El paracaídas:** el Vision Jet tiene uno que baja el avión entero. Si algo sale muy mal, cortá potencia y
+apretá **Mayús + P** dos veces seguidas. El avión queda roto, pero se salvan todos.
+
+Desde el hangar es igual que con los Cessna, con su propia inspección y su propia lista. Para arrancar
+la turbina alcanza con apretar **I** una vez: la computadora del motor hace el resto.
+
 ## Teclas principales
 
 | Tecla | Qué hace |
@@ -50,7 +69,9 @@ los mandos y vuela él, incluso el aterrizaje. Con **O** otra vez, te los devuel
 | F / R | Bajar / subir flaps |
 | B / P | Frenos / freno de estacionamiento |
 | Q / E | Compensador |
-| H | Aire caliente al carburador |
+| H | Aire caliente al carburador. En el jet: subir y bajar el tren |
+| I | Arranque: en los Cessna se mantiene apretada, en el jet se toca una vez |
+| Mayús + P (dos veces) | Solo en el jet: paracaídas del avión |
 | T / M | Radio / carta |
 | C / V | Cambiar de cámara / volver a la cabina |
 | 1 a 5 | Vistas rápidas de la cabina |
@@ -66,9 +87,12 @@ la actitud y coordina los pedales) a **Realista** (todo directo).
 
 - **No sirve para volar de verdad.** Mandan el manual de ese avión, el AIP y tu instructor.
 - Las listas siguen el orden y las velocidades publicadas para estos modelos en fuentes secundarias.
-  No se cotejaron renglón por renglón contra el manual original de Cessna.
+  No se cotejaron renglón por renglón contra los manuales originales de Cessna y de Cirrus.
 - La física se ajustó a los números del manual: carrera de despegue, ascenso, crucero, velocidad máxima
   y pérdida dan dentro de tolerancia (`npm run probar`).
+- Los números del Vision Jet salen de notas de prensa especializada y fichas públicas, no de su manual.
+  Las pantallas imitan la idea de una cabina moderna, pero no son una copia de las reales.
+- Un piloto de Vision Jet necesita una habilitación especial para ese avión. Acá no te la pide nadie.
 - Las pistas, calles, ciudades, rutas y lagunas salen de datos reales. Los edificios bajos, los árboles
   y los lotes se generan por computadora con la densidad real de cada zona.
 - La frecuencia 123.50 de Chivilcoy y Chascomús, y la numeración de algunas de sus pistas, son
@@ -77,8 +101,8 @@ la actitud y coordina los pedales) a **Realista** (todo directo).
 
 ## Si algún día lo querés vender
 
-- **Cessna** es una marca de Textron. Para venderlo con ese nombre hace falta su permiso; si no, hay que
-  cambiarles el nombre a los aviones.
+- **Cessna** es una marca de Textron, y **Cirrus** y **Vision Jet** son marcas de Cirrus. Para venderlo con
+  esos nombres hace falta el permiso de cada empresa; si no, hay que cambiarles el nombre a los aviones.
 - El mapa viene de OpenStreetMap: hay que dejar visible el crédito que está en *Acerca de*.
 - Todo lo demás (modelos 3D, texturas, sonidos, física) es propio y se genera por código.
 - Conviene firmar el `.exe` para que Windows no muestre la advertencia.
@@ -91,7 +115,7 @@ Todo vive en esta carpeta y no comparte nada con el resto del repositorio: se pu
 npm install
 npm run construir    # deja dist/PampaVFR.html
 npm run ver          # lo mismo y lo sirve en http://localhost:8099
-npm run probar       # física contra el manual y cuatro vuelos automáticos
+npm run probar       # física contra el manual y siete vuelos automáticos
 npm run exe          # deja el programa de Windows en salida/
 ```
 

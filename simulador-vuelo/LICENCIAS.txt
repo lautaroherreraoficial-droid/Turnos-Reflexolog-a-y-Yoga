@@ -8,6 +8,7 @@ Obtenido a traves de Overture Maps Foundation, https://overturemaps.org (version
 Aerodromos, pistas y frecuencias: OurAirports, dominio publico. https://ourairports.com/data/
 
 "Cessna" es marca de Textron Innovations Inc. Este producto no esta afiliado, avalado ni patrocinado por Textron Aviation.
+"Cirrus" y "Vision Jet" son marcas de Cirrus. Este producto no esta afiliado, avalado ni patrocinado por Cirrus Aircraft.
 
 -----------------------------------------
 three.js
