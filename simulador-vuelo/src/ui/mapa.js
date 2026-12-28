@@ -1,7 +1,7 @@
 // Carta de navegacion: fondo real (rios, ciudades, rutas), aerodromos, VOR, ruta y avion. Se usa en el plan de vuelo, en vuelo y en el resumen.
 import { DAT, X, Z } from '../render/mundo.js'; import { clamp, norm360, RAD } from '../fisica/util.js'; import { DECLINACION } from '../fisica/vuelo.js';
 let FONDO = null;
-function fondo(m) {
+export function fondo(m) {
   if (FONDO) return FONDO; const k = m.masks[0], W = k.w >> 1, H = k.h >> 1, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), im = g.createImageData(W, H), o = im.data, d = k.d; for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const p = ((j * 2) * k.w + i * 2) * 4, q = (j * W + i) * 4, ur = d[p] / 255, ag = d[p + 1] > 128 ? 1 : 0, ve = d[p + 2] / 255; let r = 33, v = 44, b = 40; r += ve * -6; v += ve * 14; r += ur * 58; v += ur * 46; b += ur * 34; if (ag) { r = 20; v = 52; b = 78; } o[q] = r; o[q + 1] = v; o[q + 2] = b; o[q + 3] = 255; } g.putImageData(im, 0, 0);
   const sx = W / (k.x1 - k.x0), sz = H / (k.z1 - k.z0); const col = { autopista: ['#c9973f', 1.5], troncal: ['#a8864a', 1.1], primaria: ['#7d714f', .8], tren: ['#5d6a74', .6] }; for (const [t, L] of Object.entries(DAT.vias)) { const e = col[t]; if (!e) continue; g.strokeStyle = e[0]; g.lineWidth = e[1]; g.beginPath(); for (const l of L) { let x = l[0], z = l[1]; g.moveTo((x - k.x0) * sx, (z - k.z0) * sz); for (let i = 2; i < l.length; i += 2) { x += l[i]; z += l[i + 1]; g.lineTo((x - k.x0) * sx, (z - k.z0) * sz); } } g.stroke(); } return FONDO = { c, k };
 }

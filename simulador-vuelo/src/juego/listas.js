@@ -1,9 +1,11 @@
 // Listas de chequeo de cada avion con deteccion automatica: cada renglon se tilda solo cuando el avion esta como corresponde.
 // Orden y valores segun los manuales de operacion (POH) C152 1979 y C172N 1978. Material de juego: en un avion real se usa SU manual.
+import { listasJet, EMERG_JET } from './jet.js';
 const V = a => a.def.V, enVerde = a => a.motor.pAceite > 25;
 const comb = a => a.def.id === 'c152' ? a.sw.selector === 1 : a.sw.selector === 2;
 // t: renglon, r: respuesta, c: mando que se señala, ok(a, s, g): condicion, m: se confirma a mano (Enter), p: explicacion
 export function listasDe(a) {
+  if (a.def.jet) return listasJet(a);
   const c = a.def.id === 'c152', v = a.def.V, m = a.def.motor, sel = c ? 'ABIERTA' : 'EN AMBOS';
   return [
     { id: 'antes', titulo: 'Antes de arrancar', items: [
@@ -97,7 +99,7 @@ export function listasDe(a) {
   ];
 }
 const dif = (a, b) => { let d = (a - b) % 360; if (d > 180) d -= 360; if (d < -180) d += 360; return d; };
-export const EMERGENCIAS = a => [
+export const EMERGENCIAS = a => a.def.jet ? EMERG_JET(a) : [
   { t: 'Falla de motor en la carrera', p: ['Acelerador: CORTADO', 'Frenos: APLICAR', 'Flaps: ARRIBA', 'Mezcla: CORTADA', 'Magnetos y master: OFF'] },
   { t: 'Falla de motor recién despegado', p: [`Nariz abajo YA: ${a.def.V.planeo} KT`, 'Aterrizá adelante, virajes de no más de 30°', 'NO vuelvas a la pista por debajo de 800 ft', 'Mezcla y selectora: CORTADAS', 'Magnetos: OFF · Flaps: según necesidad · Master: OFF'] },
   { t: 'Falla de motor en vuelo (intento de rearranque)', p: [`Planeo: ${a.def.V.planeo} KT y elegí un campo`, 'Aire caliente: CALIENTE', `Selectora: ${a.def.id === 'c152' ? 'ABIERTA' : 'AMBOS'}`, 'Mezcla: RICA', 'Magnetos: BOTH (START si la hélice paró)', 'Cebador: ADENTRO Y TRABADO'] },
