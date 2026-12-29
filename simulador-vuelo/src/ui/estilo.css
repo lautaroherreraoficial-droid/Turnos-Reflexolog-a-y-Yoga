@@ -39,3 +39,6 @@ kbd{display:inline-block;min-width:22px;padding:0 6px;margin-right:3px;font-size
 @media(max-height:820px){#ui #mapaR{height:190px}#ui #perfil{height:110px}}
 @media(max-height:780px){#ui #menu{padding:4vh 6vw;overflow:auto;gap:14px}#ui #menu nav{gap:6px}#ui #menu button{font-size:19px;padding:7px 16px;flex:none}#ui #menu h1{font-size:64px}}
 @media(max-height:900px){#ui .avion[aria-pressed=false]>span{display:none}#ui .avion{padding:9px 14px}#ui .avion b{font-size:22px}#ui .avion dl{margin-top:4px}}
+
+.avion[aria-pressed=false]>span,.avion[aria-pressed=false]>dl{display:none}.avion[aria-pressed=false]{padding:8px 14px}.avion[aria-pressed=false] b{font-size:20px}.aviones{gap:6px}#plan .col>h3:first-child{display:flex;justify-content:space-between;align-items:center;min-height:26px}#plan .col>h3 .x{font-size:15px;line-height:1.2;padding:2px 10px}
+#menu .rap{display:grid;gap:6px;margin:4px 0}#menu .rap .seg{display:grid;grid-template-columns:1fr 1fr}#menu .rap .seg button{font-size:18px;padding:7px 12px}.comp th small,.comp td small{display:block;font-weight:500;font-size:13px}.comp td,.comp th{vertical-align:top;font-size:15px;padding:6px 12px 6px 0}.comp td small,.comp th small{line-height:1.25}.comp td b{font-size:17px;white-space:nowrap}.comp thead b{font-size:19px;color:#fff}.comp tbody th{min-width:130px}

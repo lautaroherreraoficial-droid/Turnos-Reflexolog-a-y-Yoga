@@ -2,14 +2,14 @@
 // Ejes aerodinamicos: u adelante, v derecha, w abajo; p alabeo, q cabeceo, r guiñada.
 import { clamp, tabla, tablaInv, tender, acercar, suave, G, RAD, KT, azar, norm360, angDif } from './util.js';
 import { Motor } from './motor.js';
-import { Turbina } from './turbina.js';
+import { Turbina, Bimotor } from './turbina.js';
 
 export const DECLINACION = -9.5; // grados, zona Buenos Aires (oeste)
 const VW = { x: 0, y: 0, z: 0, roll: 0 };
 
 export class Avion {
   constructor(def, mundo, semilla = 7) {
-    this.def = def; this.mundo = mundo; this.r = azar(semilla); this.motor = def.jet ? new Turbina(def, this.r) : new Motor(def, this.r);
+    this.def = def; this.mundo = mundo; this.r = azar(semilla); this.motor = def.motores === 2 ? new Bimotor(def, this.r) : def.jet ? new Turbina(def, this.r) : new Motor(def, this.r);
     this.pos = { x: 0, y: 0, z: 0 }; this.vel = { x: 0, y: 0, z: 0 }; this.q = { x: 0, y: 0, z: 0, w: 1 };
     this.p = 0; this.qq = 0; this.rr = 0; this.R = new Float64Array(9);
     // mandos del piloto (-1..1 / 0..1)
@@ -23,8 +23,9 @@ export class Avion {
     this.giroErr = 0; this.pAlt = null; this.ruedas = [0, 1, 2].map(() => ({ comp: 0, ant: 0, bx: 0, by: 0, enSuelo: false, giro: 0, vel: 0, derrape: 0, N: 0 }));
     this.enSuelo = true; this.estado = 'ok'; this.motivo = ''; this.eventos = []; this.alfa = 0; this.beta = 0; this.V = 0; this.perdida = 0; this.alfaP = 0; this.ax = 0; this.ay = 0; this.az = G;
     this.cas = this.tas = 0; this.remolque = null; this.ayudaPedal = false; this.t = 0; this.toque = null; this.roseSuelo = 0; this.crab = 0; this.sobreV = 0;
+    this.sup.freno = 0; this.jfs = 0; this.mach = 0; this.fuera = false; // aerofreno 0..1, arrancador auxiliar 0..1, numero de Mach, piloto eyectado
     this.ext = 1; this.caps = 0; // tren: 1 abajo y trabado, 0 adentro. caps: 0 guardado, >0 segundos desde que se tiro la manija
-    if (def.jet) { Object.assign(this.sw, { selector: 1, tren: true }); Object.assign(this.pre, { traba: false, amarreI: false, amarreD: false, amarreC: false, tomaMotor: true }); this.ctl.mezcla = 1; }
+    if (def.jet) { Object.assign(this.sw, { selector: 1, tren: true, motI: false, motD: false, aerofreno: false, jfs: false }); Object.assign(this.pre, { traba: false, amarreI: false, amarreD: false, amarreC: false, tomaMotor: true, seguros: !!def.eyecta, escalera: !!def.eyecta }); this.ctl.mezcla = 1; }
     this.nubes = 0; this.act();
   }
   get masa() { return this.def.masaVacia + this.carga.piloto + this.carga.acomp + (this.comb.I + this.comb.D) * (this.def.comb.dens ?? 0.72); }
@@ -48,6 +49,8 @@ export class Avion {
   get rumbo() { return norm360(Math.atan2(-this.R[2], this.R[8]) / RAD); }     // verdadero
   get cabeceo() { return Math.asin(clamp(-this.R[5], -1, 1)) / RAD; }
   get alabeo() { return Math.atan2(-this.R[3], this.R[4]) / RAD; } // + a la derecha
+  // velocidad de aproximacion para el peso que hay ahora
+  get apr() { const f = this.def.mRef ? clamp(Math.sqrt(this.masa / this.def.mRef), .93, 1.25) : 1; return this.def.V.aprox.map(v => Math.round(v * f)); }
   get agl() { return this.pos.y + this.def.tren.der.y - this.mundo.suelo(this.pos.x, this.pos.z); }
   evento(t, d = {}) { this.eventos.push({ t, ...d }); }
   bajoCaps() { this.estado = 'paracaidas'; this.motivo = 'Bajaste colgado del paracaídas. El avión no vuela más, pero todos salieron caminando.'; this.motor.anda = false; this.evento('accidente', { m: this.motivo, caps: true }); }
@@ -61,10 +64,11 @@ export class Avion {
     const c = this.ctl, d = this.def.defl, s = this.sup, tr = this.pre.traba && !this.def.jet && this.V < 60;
     // fuerzas en el comando: con velocidad las superficies cuestan mas
     const e = tr ? 4 : c.ele > 0 ? c.ele * d.eleArr : c.ele * d.eleAb; // + = tirar (nariz arriba)
-    const vel = 90 * dt, k = this.def.jet ? clamp((105 / Math.max(105, this.cas)) ** 2, .10, 1) : 1; // en el jet el mando se endurece con la velocidad
-    s.ele = acercar(s.ele, e * k, vel); s.ail = acercar(s.ail, tr ? 0 : c.ail * d.ail * Math.sqrt(k), vel); s.rud = acercar(s.rud, c.rud * d.rud * (this.enSuelo ? 1 : k), vel);
-    if (this.def.tren.escamotea) { const o = this.sw.tren || this.enSuelo ? 1 : 0; if (this.volt > 18 || o) this.ext = acercar(this.ext, o, dt / this.def.tren.tiempo); if (this.caps) this.caps += dt; }
-    const f = this.def.flaps, obj = f.det[this.sw.flapSel]; if (this.volt > 18) s.flap = acercar(s.flap, obj, f.vel * dt); this.flapMueve = this.volt > 18 && Math.abs(s.flap - obj) > .05;
+    const vel = 90 * dt, vd = d.duro ?? 105, k = this.def.jet ? clamp((vd / Math.max(vd, this.cas)) ** 2, .10, 1) : 1; // en el jet el mando se endurece con la velocidad
+    let g1 = 1; if (this.def.gMax && !this.enSuelo) { const nz = this.nz ?? 1, dn = this.dNz = tender(this.dNz ?? 0, (nz - (this.nzA ?? nz)) / dt, 20, dt); this.nzA = nz; const n = nz + dn * .13; g1 = e > 0 ? clamp((this.def.gMax + .2 - n) / 2, -.5, 1) : clamp((n + 3.2) / 1.5, -.3, 1); } // el F-15 no deja pasar de 9 g
+    s.ele = acercar(s.ele, e * k * g1, vel); s.ail = acercar(s.ail, tr ? 0 : c.ail * d.ail * Math.sqrt(k), vel); s.rud = acercar(s.rud, c.rud * d.rud * (this.enSuelo ? 1 : k), vel);
+    if (this.def.tren.escamotea) { const o = this.sw.tren || this.enSuelo || this.pre.seguros ? 1 : 0; if (this.volt > 18 || o) this.ext = acercar(this.ext, o, dt / this.def.tren.tiempo); if (this.caps) this.caps += dt; }
+    if (this.def.aero.CDfreno) s.freno = acercar(s.freno, this.sw.aerofreno && this.volt > 18 ? 1 : 0, dt / 1.8); const f = this.def.flaps, obj = f.det[this.sw.flapSel]; if (this.volt > 18) s.flap = acercar(s.flap, obj, f.vel * dt); this.flapMueve = this.volt > 18 && Math.abs(s.flap - obj) > .05;
   }
   paso(dt) {
     const D = this.def, A = D.aero, R = this.R, pos = this.pos, vel = this.vel, m = this.masa, atm = this.mundo.atm;
@@ -76,10 +80,10 @@ export class Avion {
     let alfa = Math.atan2(w, Math.max(u, .01) + (u < 0 ? -u : 0)); if (V < 3) alfa *= V / 3; alfa = clamp(alfa, -1.4, 1.4);
     const beta = V > 1 ? Math.asin(clamp(v / V, -1, 1)) : 0; this.alfa = alfa; this.beta = beta;
     this.alfaP = this.alfaP * .97 + .03 * clamp((alfa - (this.alfaAnt ?? alfa)) / dt, -4, 4); this.alfaAnt = alfa;
-    const qbar = .5 * at.rho * V * V, S = D.S, b = D.b, c = D.c; this.qbar = qbar;
+    const qbar = .5 * at.rho * V * V, S = D.S, b = D.b, c = D.c; this.qbar = qbar; this.mach = V / Math.sqrt(1.4 * 287.05 * at.T);
     // --- motor
     const M = this.motor, sw = this.sw, hayComb = this.pasoComb;
-    M.paso(dt, { thr: this.ctl.gas, mix: this.ctl.mezcla, carb: sw.carb, mag: sw.mag === 4 ? 3 : sw.mag, arranque: sw.mag === 4 && this.volt > 17, fuerzaArr: clamp((this.volt - 16) / 6, 0, 1), comb: hayComb, V: Math.max(0, u), atm: at, humedad: atm.humedad, tapado: this.pre.tomaMotor });
+    M.paso(dt, { thr: this.ctl.gas, mix: this.ctl.mezcla, carb: sw.carb, mag: sw.mag === 4 ? 3 : sw.mag, magI: sw.motI, magD: sw.motD, arranque: sw.mag === 4 && this.volt > 17, fuerzaArr: D.jfs ? this.jfs > .95 ? 1.1 : 0 : clamp((this.volt - 16) / 6, 0, 1), comb: hayComb, V: Math.max(0, u), atm: at, humedad: atm.humedad, tapado: this.pre.tomaMotor });
     const T = M.empuje, jet = D.jet, qh = jet ? 0 : Math.max(0, T) / (Math.PI * D.helice.D ** 2 / 4);
     // --- alas por franjas: cada semiala ve su propio angulo de ataque (sale sola la barrena)
     const fl = this.sup.flap, dCLf = tabla(A.flapCL, fl), yR = A.yR * b, P = this.p + VW.roll, Rr = this.rr;
@@ -95,14 +99,14 @@ export class Avion {
     const wi = ala(-1), wd = ala(1), CLw = (wi.cl + wd.cl) / 2 * kgl; this.perdida = Math.max(wi.s, wd.s);
     const cv = c / (2 * Vs), bv = b / (2 * Vs), de = -(this.sup.ele + sw.compensador * 11) * RAD, da = this.sup.ail * RAD, dr = this.sup.rud * RAD;
     const CL = CLw + A.CLq * this.qq * cv + A.CLad * this.alfaP * cv + A.CLde * de;
-    const CD = (A.CD0 + tabla(A.flapCD, fl) + A.K * CLw * CLw * kge + A.CDb * beta * beta + .06 * Math.abs(de) + this.perdida * (.12 + 1.1 * Math.sin(alfa) ** 2)) + (sw.puertas ? 0 : .002) + (jet ? A.CDtren * this.ext : 0);
+    const CD = (A.CD0 + tabla(A.flapCD, fl) + A.K * CLw * CLw * kge + A.CDb * beta * beta + .06 * Math.abs(de) + this.perdida * (.12 + 1.1 * Math.sin(alfa) ** 2)) + (sw.puertas ? 0 : .002) + (jet ? A.CDtren * this.ext + (A.CDfreno ?? 0) * this.sup.freno + (A.CDmach ? tabla(A.CDmach, this.mach) : 0) : 0);
     const CY = A.CYb * beta + (A.CYp * P + A.CYr * Rr) * bv + A.CYdr * dr * (1 + .3 * qh / (qbar + 60));
     const sa = Math.sin(alfa), ca = Math.cos(alfa), L = CL * qbar * S, Dg = CD * qbar * S;
     let Fu = L * sa - Dg * ca + T, Fw = -L * ca - Dg * sa, Fv = CY * qbar * S - Dg * Math.sin(beta) * .3;
     const qe = qbar + .24 * qh, qr = qbar + .34 * qh, ef = 1 - .45 * this.perdida;
     let Ml = (wi.cl - wd.cl) / 2 * qbar * S * yR + qbar * S * b * (A.Clb * beta * (1 + .4 * CLw) - .06 * P * bv * this.perdida + A.Clda * da * ef) + A.Cldr * dr * qr * S * b - M.torque * .42 + (jet ? 0 : qbar * S * b * .0004);
     let Mm = qbar * S * c * (A.Cm0 + A.Cma * alfa + tabla(A.flapCm, fl) - this.perdida * .16 * (alfa < 0 ? -1 : 1) + (A.Cmq * this.qq + A.Cmad * this.alfaP) * cv) + A.Cmde * de * qe * S * c + A.Cmq * this.qq * .35 * c * c * S * .5 * at.rho * Math.sqrt(2 * qh / at.rho + 1) * .5 - (jet ? T * D.motor.brazo : 0);
-    let Mn = qbar * S * b * (A.Cnb * beta * (1 - .5 * this.perdida) + (A.Cnp * P * CLw * 1.6 + A.Cnr * Rr) * bv + A.Cnda * da * CLw * 1.6) - A.Cndr * dr * qr * S * b;
+    let Mn = qbar * S * b * (A.Cnb * beta * (1 - .5 * this.perdida) + (A.Cnp * P * CLw * 1.6 + A.Cnr * Rr) * bv + A.Cnda * da * CLw * 1.6) - A.Cndr * dr * qr * S * b + (M.bi ? M.asim * D.motor.lado : 0);
     // estela helicoidal + factor P: el avion quiere irse a la izquierda con potencia
     const guin = jet ? 0 : -Math.max(0, T) * (.125 / (1 + (V / 30) ** 2) + .16 * clamp(alfa, 0, .3)) - this.rr * qh * S * .12 * b * .12; Mn += guin;
     if (this.ayudaPedal && !this.enSuelo) Mn += -guin * .9 - qbar * S * b * A.Cnda * da * CLw * 1.4 + qbar * S * b * .10 * beta;
@@ -151,7 +155,7 @@ export class Avion {
     for (const [gx, gy, gz, n] of pts) {
       const wx = pos.x + R[0] * gx + R[1] * gy + R[2] * gz, wy = pos.y + R[3] * gx + R[4] * gy + R[5] * gz, wz = pos.z + R[6] * gx + R[7] * gy + R[8] * gz, hs = this.mundo.suelo(wx, wz);
       if (wy < hs) {
-        if (n === 'cola' && V < (jet ? 70 : 45) && vel.y > -4) { const F = (hs - wy) * 60000; const FY = F * R[4], FZ = F * R[5], FX = F * R[3]; Fx += FX; Fy += FY; Fz += FZ; Mx += gy * FZ - gz * FY; My += gz * FX - gx * FZ; Mz += gx * FY - gy * FX; if (!this.golpeCola) { this.golpeCola = true; this.evento('cola'); } }
+        if (n === 'cola' && V < (jet ? D.colaV ?? 70 : 45) && vel.y > -4) { const F = (hs - wy) * 60000; const FY = F * R[4], FZ = F * R[5], FX = F * R[3]; Fx += FX; Fy += FY; Fz += FZ; Mx += gy * FZ - gz * FY; My += gz * FX - gx * FZ; Mz += gx * FY - gy * FX; if (!this.golpeCola) { this.golpeCola = true; this.evento('cola'); } }
         else this.accidente({ cola: 'La cola pegó contra el suelo.', ala: 'Una punta de ala tocó el suelo.', helice: 'La hélice pegó contra el suelo.', techo: 'El avión capotó.', nariz: 'La nariz pegó contra el suelo.', panza: this.ext > .97 ? 'La panza pegó contra el suelo.' : 'Aterrizaste con el tren arriba.' }[n]);
       } else if (this.mundo.choca && vel.x * vel.x + vel.y * vel.y + vel.z * vel.z > .01 && this.mundo.choca(wx, wy, wz)) { if (Math.hypot(vel.x, vel.y, vel.z) > 3) this.accidente('Chocaste contra una construcción.'); else { vel.x *= -.2; vel.z *= -.2; } }
     }
@@ -192,18 +196,19 @@ export class Avion {
     this.carbLinea = hay ? Math.min(1, (this.carbLinea ?? 1) + dt * .5) : Math.max(0, (this.carbLinea ?? 1) - dt / (M.anda ? 18 : 1e9)); if (this.fallaAgua > 0 && !hay) this.carbLinea = 0;
     this.pasoComb = this.carbLinea > .02;
     // electrico
-    const arr = M.arrancando && (def.jet || s.mag === 4), altOK = s.alt && s.bat && M.rpm > 750, cons = (s.bat ? 1.5 : 0) + (s.baliza ? 5 : 0) + (s.nav ? 4 : 0) + (s.estrobo ? 3 : 0) + (s.taxi ? 6 : 0) + (s.aterrizaje ? 8 : 0) + (s.pitot ? 5 : 0) + (s.avionica ? 5 : 0) + (this.flapMueve ? 12 : 0) + (arr ? 140 : 0);
-    const vBat = 21 + 4 * Math.pow(this.bat, .6) - (arr ? 4.5 : cons * .02); this.volt = !s.bat ? 0 : altOK ? 28 : this.bat > 0 ? vBat : 0;
+    const arr = M.arrancando && (def.jet || s.mag === 4), altOK = s.alt && s.bat && M.rpm > (def.motores ? def.motor.ralenti * 26 : 750), cons = (s.bat ? 1.5 : 0) + (s.baliza ? 5 : 0) + (s.nav ? 4 : 0) + (s.estrobo ? 3 : 0) + (s.taxi ? 6 : 0) + (s.aterrizaje ? 8 : 0) + (s.pitot ? 5 : 0) + (s.avionica ? 5 : 0) + (this.flapMueve ? 12 : 0) + (arr && !def.jfs ? 140 : 0);
+    const vBat = 21 + 4 * Math.pow(this.bat, .6) - (arr && !def.jfs ? 4.5 : cons * .02); this.volt = !s.bat ? 0 : altOK ? 28 : this.bat > 0 ? vBat : 0;
     this.amp = !s.bat ? 0 : altOK ? clamp((1 - this.bat) * 60, 1, 30) : -Math.min(60, cons); this.bat = clamp(this.bat + this.amp * dt / 3600 / 14, 0, 1); this.bajoVolt = s.bat && this.volt < 25.5;
     this.vacio = tender(this.vacio, def.jet ? (s.avionica && this.volt > 18 ? 5.1 : 0) : clamp(M.rpm / 1500, 0, 1) * 5.1, 1.2, dt); // en el jet los giroscopos son electronicos
     if (M.rpm > 200) { this.hobbs += dt / 3600; this.tach += dt / 3600 * M.rpm / def.motor.rpm; }
+    if (def.jfs) { if (M.ambos) s.jfs = false; this.jfs = acercar(this.jfs, s.jfs && (this.volt > 18 || this.jfs > .5) ? 1 : 0, dt / (s.jfs ? 8 : 4)); }
     // limites estructurales
     const ias = this.inst.ias, V = def.V;
     if (this.estado === 'ok') {
       if (ias > V.vne) { this.sobreV += dt * (ias - V.vne) / (def.jet ? 25 : 6); if (!this.avisoVne) { this.avisoVne = true; this.evento('vne'); } if (this.sobreV > 6) this.accidente('Superaste la VNE: falla estructural en vuelo.'); } else { this.sobreV = Math.max(0, this.sobreV - dt * .2); if (ias < V.vne - 5) this.avisoVne = false; }
       const lf = def.flaps.lim ? tabla(def.flaps.lim, this.sup.flap) : V.vfe + (this.sup.flap < 11 ? 25 : 0); if (this.sup.flap > 2 && ias > lf + 4) { if (!this.avisoVfe) { this.avisoVfe = true; this.evento('vfe'); } } else if (ias < lf) this.avisoVfe = false;
       if (V.vle) { if (this.ext > .02 && ias > (this.ext < .98 && !s.tren ? V.vlr : V.vle) + 5) { if (!this.avisoVle) { this.avisoVle = true; this.evento('vle'); } } else this.avisoVle = false; }
-      if (this.nz > 5.6 || this.nz < -2.6) if (this.V > 30 && !this.enSuelo) { this.sobreG = (this.sobreG ?? 0) + dt; if (this.sobreG > .25) this.accidente('Excediste los factores de carga: se rompió la estructura.'); }
+      const [gMax, gMin] = def.gRompe ?? [5.6, -2.6]; if (this.nz > gMax || this.nz < gMin) if (this.V > 30 && !this.enSuelo) { this.sobreG = (this.sobreG ?? 0) + dt; if (this.sobreG > .25) this.accidente('Excediste los factores de carga: se rompió la estructura.'); }
     }
     // alarma de perdida: caña neumatica, suena 5 a 10 kt antes
     const A = def.aero, aS = (A.CLmax - A.CL0) / A.CLa - .035; this.alarmaPerdida = !this.enSuelo || this.V > 18 ? suave(aS - .035, aS + .05, this.alfa) * (this.V > 13 ? 1 : 0) : 0;
@@ -215,7 +220,7 @@ export class Avion {
     I.ias = tender(I.ias, Math.max(0, ias), 6, dt); this.cas = vcas; this.tas = this.V / KT;
     const T0 = 288.15, pr = at.p / 100, alt = (T0 / .0065) * (1 - Math.pow(pr / I.kollsman, .190263)) / .3048;
     if (this.pAlt === null) { this.pAlt = alt; I.alt = alt; I.vsi = 0; }
-    I.alt = tender(I.alt, alt, 8, dt); const vs = (alt - this.pAlt) / dt * 60; this.pAlt = alt; const lv = this.def.jet ? 9000 : 2500; I.vsi = tender(I.vsi, clamp(vs, -lv, lv), this.def.jet ? 1.6 : .75, dt);
+    I.alt = tender(I.alt, alt, 8, dt); const vs = (alt - this.pAlt) / dt * 60; this.pAlt = alt; const lv = this.def.vsiMax ?? (this.def.jet ? 9000 : 2500); I.vsi = tender(I.vsi, clamp(vs, -lv, lv), this.def.jet ? 1.6 : .75, dt);
     // giroscopos de vacio
     const gy = I.gyro = tender(I.gyro, suave(2.2, 4.4, this.vacio), .22, dt), caida = 1 - gy;
     I.cabeceo = this.cabeceo * gy - 14 * caida * (1 - .5 * gy); I.alabeo = this.alabeo * gy + 28 * caida;

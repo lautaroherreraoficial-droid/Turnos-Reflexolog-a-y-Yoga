@@ -1,5 +1,5 @@
 // Aerodromos: pistas con señalizacion OACI, calles de rodaje y plataformas reales, edificios reales, balizamiento, PAPI, torre, manga.
-import * as THREE from 'three';
+import { estorba } from '../juego/obstaculos.js'; import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { U, parchar } from './glsl.js'; import { lienzo } from './texturas.js'; import { dentro } from './mundo.js'; import { RAD } from '../fisica/util.js';
 const num = t => lienzo(256, 256, (g) => { g.fillStyle = '#000'; g.fillRect(0, 0, 256, 256); g.fillStyle = '#fff'; g.font = '900 236px "Arial Narrow",Arial,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.setTransform(.8, 0, 0, 1.12, 128, 138); g.fillText(t, 0, 0); }, { lineal: true });
@@ -66,8 +66,8 @@ export class Aeropuertos {
     const m = new THREE.Points(g, this.mL); m.frustumCulled = false; m.renderOrder = 200; this.g.add(m);
   }
   edificios(a, g, S) {
-    const P = [], N = [], D = [], I = []; const H = a.hangar; for (const [h0, cl, f] of a.geo.edificios) {
-      let ar = 0, cx = 0, cz = 0; const n = f.length / 2 - 1; for (let i = 0; i < n; i++) { ar += f[i * 2] * f[i * 2 + 3] - f[i * 2 + 2] * f[i * 2 + 1]; cx += f[i * 2] / n; cz += f[i * 2 + 1] / n; } const A = Math.abs(ar / 2); if (H && Math.hypot(cx - H.x, cz - H.z) < 34 + Math.sqrt(A) * .4) continue; if (a.torreXZ && Math.hypot(cx - a.torreXZ[0], cz - a.torreXZ[1]) < 12) continue; if (this.m.enPista(cx + a.x, cz + a.z, 25)) continue;
+    const P = [], N = [], D = [], I = []; for (const [h0, cl, f] of a.geo.edificios) {
+      let ar = 0, cx = 0, cz = 0; const n = f.length / 2 - 1; for (let i = 0; i < n; i++) { ar += f[i * 2] * f[i * 2 + 3] - f[i * 2 + 2] * f[i * 2 + 1]; cx += f[i * 2] / n; cz += f[i * 2 + 1] / n; } const A = Math.abs(ar / 2); if (a.hangares.some(H => Math.hypot(cx - H.x, cz - H.z) < (H.grande ? 30 : 34) + Math.sqrt(A) * .4)) continue; if (a.torreXZ && Math.hypot(cx - a.torreXZ[0], cz - a.torreXZ[1]) < 12) continue; if (this.m.enPista(cx + a.x, cz + a.z, 25) || f.some((v, i) => i % 2 === 0 && this.m.enPista(v + a.x, f[i + 1] + a.z, 45)) || estorba(a, f, A)) continue;
       const hang = cl === 'hangar' || (a.tipo !== 'torre' && A > 150) || (A > 700 && !cl && a.id !== 'SABE'); const h = Math.min(h0 || (hang ? 7 + Math.min(6, A / 900) : A > 4000 ? 13 : 5), 26), y = S(cx, cz) - .5, tp = hang ? 1 : A > 3500 ? 2 : 3, sm = (Math.abs(cx * 7.3 + cz * 3.1) % 10) / 10; const V = []; for (let i = 0; i < n; i++) V.push(new THREE.Vector2(f[i * 2], f[i * 2 + 1])); if (ar < 0) V.reverse(); let per = 0;
       for (let i = 0; i < n; i++) { const p = V[i], q = V[(i + 1) % n], L = p.distanceTo(q); if (L < .1) continue; const nx = (q.y - p.y) / L, nz = -(q.x - p.x) / L, b = P.length / 3; for (const [v, yy, uu] of [[p, 0, 0], [q, 0, L], [p, h, 0], [q, h, L]]) { P.push(v.x, y + yy, v.y); N.push(nx, 0, nz); D.push(uu, yy, tp + sm * .9, L); } I.push(b, b + 2, b + 1, b + 1, b + 2, b + 3); per += L; }
       const T = THREE.ShapeUtils.triangulateShape(V, []), b = P.length / 3; V.forEach(v => { P.push(v.x, y + h, v.y); N.push(0, 1, 0); D.push(v.x, v.y, tp + sm * .9, -1); }); T.forEach(t => I.push(b + t[0], b + t[2], b + t[1]));

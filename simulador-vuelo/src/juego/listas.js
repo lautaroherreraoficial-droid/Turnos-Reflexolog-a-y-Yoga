@@ -115,7 +115,7 @@ export class Seguimiento {
     if (a.enSuelo && (c.frenoI > .5 || c.frenoD > .5) && a.gs > 1.5 && a.gs < 30) s.frenos = true;
     const r = a.motor.rpm; if (a.enSuelo && a.motor.anda && r > 1350) { if (a.sw.mag === 3 && !a.sw.carb) { s.base = s.base ? s.base + (r - s.base) * Math.min(1, dt * 1.5) : r; s.tm = 0; } else if (a.sw.mag === 1 || a.sw.mag === 2) { s.tm += dt; if (s.tm > 1.1 && s.base) s[a.sw.mag === 1 ? 'magR' : 'magL'] = Math.max(0, Math.round(s.base - r)); } if (a.sw.mag === 3 && a.sw.carb) { s.tc = (s.tc ?? 0) + dt; if (s.tc > .9) { s.carbOk = true; s.carbC = Math.max(0, Math.round(s.base - r)); } } }
     const p = g.m.enPista(a.pos.x, a.pos.z); if (p && a.enSuelo && g.sal && p.p === g.sal.p && Math.abs(dif(a.rumbo, g.sal.rumbo)) < 6 && Math.abs(p.t) < p.p.ancho * .28) s.alineado = true; if (a.enSuelo && a.inst.ias > a.def.V.vr - 6 && a.cabeceo > 2.5) s.vr = true; if (!a.enSuelo) s.vr = true;
-    s.tn = !a.enSuelo && a.agl > 230 && Math.abs(a.inst.vsi) < 180 && a.inst.ias > a.def.V.vy + 8 ? s.tn + dt : 0; if (s.tn > 6) s.nivelado = true;
+    s.tn = !a.enSuelo && a.agl > 230 && Math.abs(a.inst.vsi) < 180 && a.inst.ias > (a.def.motores ? a.def.j.vmin[0] : a.def.V.vy) + 8 ? s.tn + dt : 0; if (s.tn > 6) s.nivelado = true;
   }
 }
 export class Listas {

@@ -42,14 +42,18 @@ con ES modules, sin build); la tercera es un juego aparte que no usa ese servido
    - Se publica también en GitHub Pages con `.github/workflows/pages.yml` (solo `finanzas/`).
 
 3. **Pampa VFR, simulador de vuelo** (`simulador-vuelo/`)
-   - No tiene nada que ver con los turnos ni con las finanzas. Es para Lautaro: Cessna 152, 172N y
-     Cirrus Vision Jet sobre Buenos Aires, del hangar al aterrizaje. Leé `simulador-vuelo/README.md`.
+   - No tiene nada que ver con los turnos ni con las finanzas. Es para Lautaro: Cessna 152, 172N,
+     Cirrus Vision Jet, Citation CJ3+ y F-15C (sin armas) sobre Buenos Aires, del hangar al aterrizaje. Leé `simulador-vuelo/README.md`.
    - Tiene su propio `package.json` y su propio paso de build (esbuild), solo dentro de esa carpeta:
      genera un único HTML sin conexión en `dist/` (ignorado por git) y un `.exe` con Electron.
    - Three.js con todo procedural. La física se prueba con `npm run probar`: si tocás `src/fisica`,
-     tiene que seguir dando "Todo dentro de tolerancia" y los siete vuelos en OK.
-   - El jet va aparte: `src/fisica/turbina.js`, `src/juego/jet.js` (listas, inspeccion, instructor),
-     `src/render/jet3d.js` y `src/render/cabinajet.js`. Usa solo pistas de asfalto de mas de 1100 m.
+     tiene que seguir dando "Todo dentro de tolerancia" y los quince vuelos en OK.
+   - Los jets van aparte: `src/fisica/turbina.js` (con `Bimotor` y posquemador), `src/juego/jet.js`
+     (instructor y listas del Vision Jet), `src/juego/bimotor.js` + `citation.js` + `f15.js` (listas e
+     inspeccion de los bimotores), `src/juego/eyeccion.js`, y en `src/render`: `jet3d`, `citation3d`, `f153d`,
+     `cabinajet`, `cabinacit` y `cabinaf15`. Lo propio de cada uno sale de `def.j` en `src/datos/aviones.js`.
+   - Los jets usan solo pistas de asfalto mas largas que `def.j.pista` (1100 m si no dice otra cosa).
+   - Se sale de los seis aerodromos y se llega a los seis; los limites por avion los pone `pistasPara`.
    - El piloto automatico se guia por la altura verdadera (`pos.y`), no por la del altimetro.
    - No copiar datos ni código de JSBSim C172P (no permite venta) y mantener el crédito a OpenStreetMap.
 
@@ -79,7 +83,7 @@ explicadas en `.env.example`.
 
 ## Estado actual
 
-_Última actualización: 2026-12-28_
+_Última actualización: 2026-12-29_
 
 Hecho:
 - Código del bot, la web pública, el panel `/admin` y el dashboard `/finanzas` completos y
@@ -88,8 +92,9 @@ Hecho:
 - Workflow de GitHub Pages para el dashboard.
 - Simulador de vuelo Pampa VFR (`simulador-vuelo/`): juego completo, probado por software (sin placa de
   video real) y empaquetado para Windows sin haberlo podido abrir en Windows.
-- Tercer avión del simulador, el Cirrus Vision Jet (tren retráctil, pantallas, paracaídas). Sus números
-  salen de fuentes secundarias, no del manual.
+- Simulador 1.2: cinco aviones (se sumaron el Cirrus Vision Jet, el jet privado Citation CJ3+ y un F-15C con
+  posquemador, HUD y eyección), salida desde los seis aeródromos y pantalla para compararlos. Los números de
+  los jets salen de fuentes secundarias y, en el F-15, varios están estimados.
 
 Pendiente (lo hace Lautaro, no se resuelve con código):
 - Crear la app en Meta y conseguir las credenciales de WhatsApp.

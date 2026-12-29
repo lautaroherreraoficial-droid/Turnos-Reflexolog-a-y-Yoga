@@ -1,11 +1,13 @@
 // Guia de rodaje: arma un grafo con las calles reales, busca el camino mas corto y lo dibuja en el piso. Tambien los portones de la senda de aproximacion.
-import * as THREE from 'three'; import { U } from '../render/glsl.js'; import { RAD, clamp } from '../fisica/util.js';
+import * as THREE from 'three'; import { U } from '../render/glsl.js'; import { RAD, clamp } from '../fisica/util.js'; import { area, aTramo, lejos } from './obstaculos.js';
 const inter = (a, b, c, d) => { const rx = b[0] - a[0], ry = b[1] - a[1], sx = d[0] - c[0], sy = d[1] - c[1], q = rx * sy - ry * sx; if (Math.abs(q) < 1e-9) return null; const t = ((c[0] - a[0]) * sy - (c[1] - a[1]) * sx) / q, u = ((c[0] - a[0]) * ry - (c[1] - a[1]) * rx) / q; return t >= 0 && t <= 1 && u >= 0 && u <= 1 ? t : null; };
 export class Rodaje {
   constructor(ap) {
     this.ap = ap; const segs = []; for (const r of ap.geo.rodajes) for (let i = 0; i < r.length - 2; i += 2) segs.push([[r[i], r[i + 1]], [r[i + 2], r[i + 3]]]); const cortes = segs.map(() => [0, 1]); for (let i = 0; i < segs.length; i++) for (let j = 0; j < i; j++) { const t = inter(...segs[i], ...segs[j]), u = inter(...segs[j], ...segs[i]); if (t !== null && u !== null) { cortes[i].push(t); cortes[j].push(u); } }
     this.N = []; this.E = []; const nodo = (x, z) => { for (let i = 0; i < this.N.length; i++) if (Math.hypot(this.N[i][0] - x, this.N[i][1] - z) < 7) return i; this.N.push([x, z]); this.E.push([]); return this.N.length - 1; };
     segs.forEach(([a, b], i) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), ts = [...new Set(cortes[i])].sort((p, q) => p - q); const T = []; for (let k = 0; k < ts.length; k++) { if (k) { const n = Math.ceil((ts[k] - ts[k - 1]) * L / 60); for (let q = 1; q < n; q++) T.push(ts[k - 1] + (ts[k] - ts[k - 1]) * q / n); } T.push(ts[k]); } let ant = null; for (const t of T) { const n = nodo(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t); if (ant !== null && ant !== n) { const d = Math.hypot(this.N[n][0] - this.N[ant][0], this.N[n][1] - this.N[ant][1]); this.E[ant].push([n, d]); this.E[n].push([ant, d]); } ant = n; } });
+    // las lineas que van a las mangas pasan pegadas a la terminal: que solo se usen si no hay otra
+    const G = ap.geo.edificios.map(e => e[2]).filter(f => area(f) > 1600); this.E.forEach((L, i) => L.forEach(e => { const a = this.N[i], b = this.N[e[0]]; if (G.some(f => !lejos(f, a, b, 22) && aTramo(f, a, b) < 22)) e[1] *= 7; }));
     // une puntas sueltas cercanas
     for (let i = 0; i < this.N.length; i++) if (this.E[i].length === 1) for (let j = 0; j < this.N.length; j++) if (j !== i && !this.E[i].some(e => e[0] === j)) { const d = Math.hypot(this.N[i][0] - this.N[j][0], this.N[i][1] - this.N[j][1]); if (d < 35) { this.E[i].push([j, d * 1.3]); this.E[j].push([i, d * 1.3]); } }
   }

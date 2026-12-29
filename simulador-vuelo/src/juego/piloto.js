@@ -1,10 +1,12 @@
 // Piloto completo (demostracion y pruebas): despega, sube, navega, se alinea y aterriza solo.
 import { Auto } from './auto.js'; import { clamp, angDif, norm360, RAD, KT, tender } from '../fisica/util.js'; import { DECLINACION } from '../fisica/vuelo.js';
 // jet: solo asfalto y con largo de sobra
-export function mejorPista(ap, atm, jet = false) { const A = jet ? ap.pistas.filter(p => p.sup !== 'pasto' && p.L > 1100) : ap.pistas; let r = null, m = -1e9; for (const p of A.length ? A : ap.pistas) for (const inv of [0, 1]) { const rb = norm360(p.rumbo + inv * 180), vf = atm.kt * Math.cos((atm.dir - rb) * RAD) + p.L / 1500 + (inv ? 0 : .01); if (vf > m) { m = vf; r = { p, inv, rumbo: rb, id: inv ? p.b : p.a, desp: (inv ? p.despB : p.despA) || 0, x: inv ? p.B.x : p.A.x, z: inv ? p.B.z : p.A.z, ux: inv ? -p.ux : p.ux, uz: inv ? -p.uz : p.uz, L: p.L, ap }; } } return r; }
+// pistas que le sirven a cada avion: los jets piden asfalto y un largo minimo
+export const pistasPara = (ap, def) => def?.jet ? ap.pistas.filter(p => p.sup !== 'pasto' && p.L > (def.j?.pista ?? 1100)) : ap.pistas;
+export function mejorPista(ap, atm, def) { const A = pistasPara(ap, def); let r = null, m = -1e9; for (const p of A.length ? A : ap.pistas) for (const inv of [0, 1]) { const rb = norm360(p.rumbo + inv * 180), vf = atm.kt * Math.cos((atm.dir - rb) * RAD) + p.L / 1500 + (inv ? 0 : .01); if (vf > m) { m = vf; r = { p, inv, rumbo: rb, id: inv ? p.b : p.a, desp: (inv ? p.despB : p.despA) || 0, x: inv ? p.B.x : p.A.x, z: inv ? p.B.z : p.A.z, ux: inv ? -p.ux : p.ux, uz: inv ? -p.uz : p.uz, L: p.L, ap }; } } return r; }
 export const enEje = (r, x, z) => { const dx = x - r.x, dz = z - r.z; return { s: dx * r.ux + dz * r.uz, t: -dx * r.uz + dz * r.ux }; };
 export class Piloto {
-  constructor(av, mundo, de, a) { this.a = av; this.m = mundo; this.u = new Auto(av); this.de = de; this.hasta = a; this.sal = mejorPista(de, mundo.atm, av.def.jet); this.lle = mejorPista(a, mundo.atm, av.def.jet); this.fase = 'carrera'; this.fin = false; this.crucero = 1500 + a.elev; this.t = 0; }
+  constructor(av, mundo, de, a) { this.a = av; this.m = mundo; this.u = new Auto(av); this.de = de; this.hasta = a; this.sal = mejorPista(de, mundo.atm, av.def); this.lle = mejorPista(a, mundo.atm, av.def); this.fase = 'carrera'; this.fin = false; this.crucero = 1500 + a.elev; this.t = 0; }
   enCabecera(d = 25) { const r = this.sal; this.a.ubicar(r.x + r.ux * (r.desp > 100 ? 40 : d), r.z + r.uz * (r.desp > 100 ? 40 : d), r.rumbo); }
   // rumbo para volver al eje: apunta la TRAYECTORIA, no la nariz, asi el viento cruzado se corrige solo
   rumboEje(t, k, dt) { const a = this.a, tr = Math.atan2(a.vel.x, -a.vel.z) / RAD; this.der = tender(this.der ?? 0, clamp(angDif(a.rumbo, tr), -25, 25), .8, dt); return this.lle.rumbo - clamp(t * k, -32, 32) + this.der; }

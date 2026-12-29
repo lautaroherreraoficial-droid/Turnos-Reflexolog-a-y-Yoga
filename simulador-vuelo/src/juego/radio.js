@@ -5,7 +5,7 @@ export const decir = t => t.replace(/LV-([A-Z]{3})/g, (_, m) => 'Lima Víctor ' 
 const pad = n => String(Math.round(n)).padStart(3, '0');
 export class Radio {
   constructor(g) { this.g = g; this.cola = []; this.log = []; this.est = 'plataforma'; this.lle = 'lejos'; this.voz = true; this.voces = []; try { const f = () => { this.voces = speechSynthesis.getVoices().filter(v => /^es/i.test(v.lang)); this.voces.sort((a, b) => /AR/.test(b.lang) - /AR/.test(a.lang) || /MX|US|419/.test(b.lang) - /MX|US|419/.test(a.lang)); }; f(); speechSynthesis.addEventListener?.('voiceschanged', f); } catch { /* sin voz */ } }
-  get mat() { return this.g.a.def.matricula; }
+  get mat() { const d = this.g.a.def; return d.llamada ?? d.matricula; }
   viento() { const t = this.g.m.atm, d = norm360(Math.round((t.dir - DECLINACION) / 10) * 10) || 360; return t.kt < 3 ? 'viento calmo' : `viento ${pad(d)} grados, ${Math.round(t.kt)} nudos`; }
   hablar(t, quien) { if (!this.voz) return; try { const u = new SpeechSynthesisUtterance(decir(t)); const v = this.voces; u.lang = 'es-AR'; if (v.length) u.voice = v[quien === 'yo' ? 0 : quien === 'torre' ? v.length > 1 ? 1 : 0 : v.length > 2 ? 2 : 0]; u.rate = quien === 'torre' ? 1.13 : 1.03; u.pitch = quien === 'torre' ? .85 : quien === 'yo' ? 1.05 : 1; u.volume = this.g.vol?.voz ?? .9; speechSynthesis.speak(u); } catch { /* sin voz */ } }
   // agrega un mensaje: de = 'yo' | 'torre' | 'instructor' | 'otro'
@@ -27,7 +27,7 @@ export class Radio {
         if (this.est === 'rodando') add(`Notificar listo en punto de espera ${p}`, () => { this.decirYo(sal, `${m}, en punto de espera pista ${p}, listo.`, 'TWR'); this.torre(sal, `${m}, ${this.viento()}, pista ${p}, autorizado a despegar${local ? ', permanezca en circuito y notifique final' : ''}.`, () => { this.est = 'autorizado'; S.despegueOk = true; g.mostrarEntrada(); quedar(); setTimeout(() => this.msj('yo', m, `Autorizado a despegar pista ${p}, ${m}.`), 2600); }); });
         if (this.est !== 'plataforma') add('Repetir información', () => { this.decirYo(sal, `${m}, repita, por favor.`, 'TWR'); this.torre(sal, `${m}, pista en uso ${p}, ${this.viento()}, ${qnh}.`); });
       } else {
-        if (this.est === 'plataforma') add('Avisar que iniciás el rodaje', () => { this.decirYo(sal, `${sal.nombre} tránsito, ${m}, ${a.def.jet ? 'Vision Jet' : 'Cessna ' + a.def.corto.slice(2)}, inicia rodaje desde hangares a cabecera ${p}.`); this.est = 'rodando'; S.rodajeOk = true; g.trazarRodaje(); });
+        if (this.est === 'plataforma') add('Avisar que iniciás el rodaje', () => { this.decirYo(sal, `${sal.nombre} tránsito, ${m}, ${a.def.j ? a.def.j.nom : 'Cessna ' + a.def.corto.slice(2)}, inicia rodaje desde hangares a cabecera ${p}.`); this.est = 'rodando'; S.rodajeOk = true; g.trazarRodaje(); });
         if (this.est === 'rodando') add(`Avisar que entrás a pista ${p}`, () => { this.decirYo(sal, `${sal.nombre} tránsito, ${m}, ingresa y despega pista ${p}, ${local ? 'permanece en circuito' : 'sale con rumbo ' + lle.nombre}.`); this.est = 'autorizado'; S.despegueOk = true; g.mostrarEntrada(); quedar(); });
       }
     } else if (!S.toque || !a.enSuelo) {

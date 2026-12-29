@@ -1,11 +1,11 @@
-// Fichas de los tres aviones. Unidades SI salvo que se aclare.
+// Fichas de los aviones. Unidades SI salvo que se aclare.
 // Derivadas aerodinamicas: valores publicados en bibliografia (Roskam, "Airplane Flight Dynamics",
 // avion A) ajustados hasta reproducir los numeros del manual de cada avion (ver pruebas/).
 const PIE = 0.3048, PULG = 0.0254, LB = 0.45359237, SLUGFT2 = 1.35581795;
 
 export const AVIONES = {
   c152: {
-    id: 'c152', nombre: 'Cessna 152', corto: 'C-152', matricula: 'LV-OKM', anio: 1979,
+    id: 'c152', clase: 'Escuela', comp: { max: 110, cru: 107, sube: 715, subeT: 'como un ascensor', desp: 221, gasto: 23 }, nombre: 'Cessna 152', corto: 'C-152', matricula: 'LV-OKM', anio: 1979,
     lema: 'El avión escuela. Liviano, honesto y barato: donde casi todos hacen su primer vuelo solo.',
     motorTxt: 'Lycoming O-235-L2C · 110 HP', plazas: 2,
     masaVacia: 1129 * LB, masaMax: 1670 * LB, piloto: 80, acomp: 70,
@@ -32,7 +32,7 @@ export const AVIONES = {
     asi: { min: 0, max: 160, marcas: [40, 160] },
   },
   c172: {
-    id: 'c172', nombre: 'Cessna 172N', corto: 'C-172', matricula: 'LV-MRG', anio: 1978,
+    id: 'c172', clase: 'Turismo', comp: { max: 125, cru: 122, sube: 770, subeT: 'como un ascensor', desp: 245, gasto: 32 }, nombre: 'Cessna 172N', corto: 'C-172', matricula: 'LV-MRG', anio: 1978,
     lema: 'El avión más fabricado de la historia. Cuatro plazas, estable y noble para viajar por la pampa.',
     motorTxt: 'Lycoming O-320-H2AD · 160 HP', plazas: 4,
     masaVacia: 1430 * LB, masaMax: 2300 * LB, piloto: 80, acomp: 210,
@@ -60,7 +60,7 @@ export const AVIONES = {
   },
   // Vision Jet: numeros publicados en notas de prensa especializada y fichas de operador, no del manual del avion.
   sf50: {
-    id: 'sf50', jet: true, nombre: 'Cirrus Vision Jet', corto: 'SF50', matricula: 'LV-PVJ', anio: 2021,
+    id: 'sf50', clase: 'Jet personal', comp: { max: 300, cru: 300, sube: 1610, subeT: '8 m por segundo', desp: 620, gasto: 270 }, jet: true, nombre: 'Cirrus Vision Jet', corto: 'SF50', matricula: 'LV-PVJ', anio: 2021,
     lema: 'El jet privado que vuela su propio dueño. Un solo motor, pantallas y un paracaídas para el avión entero.',
     motorTxt: 'Williams FJ33-5A · 1.846 lb', plazas: 7,
     masaVacia: 3572 * LB, masaMax: 6000 * LB, piloto: 85, acomp: 85,
@@ -85,5 +85,77 @@ export const AVIONES = {
     dim: { largo: 9.42, envergadura: 11.79, alto: 3.28 },
     puntos: [[0, .02, 4.55, 'cola'], [-5.85, -.10, .75, 'ala'], [5.85, -.10, .75, 'ala'], [0, -.42, -3.85, 'nariz'], [0, .98, .1, 'techo'], [0, -.74, .3, 'panza']],
     asi: { min: 0, max: 270, marcas: [40, 260] },
+    // j: como lo vuelan el instructor y el piloto automatico, y que tiene de particular cada jet
+    j: {
+      nom: 'Vision Jet', mandos: 'lateral', caps: true, pista: 1100, alt: [3000, 6000], vc: [190, 230], peso: 'casi tres toneladas',
+      D: 13000, giro: 25, rota: 8.5, flapV: 118, v0: 128, sube: 158, gas: .92, gas2: .80, patron: [190, 160, 140], flap1: 186, flap2: 147, media: 115, tren: 195, recoge: 38, cab: 9, lado: 5200, rem: [1.75, 2.1, 2.75],
+      vmin: [112, 92, 80], au: { v: 105, e: [.95, 1.5, .8], a: [.9, 1.5, 1], iV: .62, max: .92 }, ini: { ruta: [200, .66], final: [122, .48], circuito: 165 },
+    },
+  },
+  // Citation CJ3+: numeros publicados por el fabricante y la prensa; el peso vacio y las inercias son estimaciones.
+  cj3: {
+    id: 'cj3', clase: 'Jet privado', comp: { max: 419, cru: 419, sube: 4550, subeT: '23 m por segundo', desp: 610, gasto: 740 }, jet: true, motores: 2, nombre: 'Cessna Citation CJ3+', corto: 'CJ3+', matricula: 'LV-KPV', anio: 2019,
+    lema: 'El jet privado clásico: dos motores, cabina para siete y certificado para un solo piloto.',
+    motorTxt: 'Williams FJ44-3A · 2 × 2.820 lb', plazas: 9,
+    masaVacia: 8540 * LB, masaMax: 13870 * LB, piloto: 85, acomp: 85, mRef: 5100,
+    S: 294.1 * 0.092903, b: 53.33 * PIE, c: 1.75,
+    I: { x: 25500, y: 41000, z: 62000 },
+    aero: {
+      CL0: 0.22, CLa: 5.7, CLmax: 1.36, CLq: 6.5, CLad: 1.9, CLde: 0.40,
+      CD0: 0.0235, K: 0.0425, CDb: 0.25, CDtren: 0.019, CDfreno: 0.032, CDmach: [[0, 0], [.66, 0], [.72, .003], [.78, .016], [.85, .06], [1, .16]],
+      flapCL: [[0, 0], [15, 0.30], [35, 0.46]], flapCD: [[0, 0], [15, 0.014], [35, 0.055]], flapCm: [[0, 0], [15, -0.02], [35, -0.045]],
+      Cm0: 0.02, Cma: -1.00, Cmq: -19, Cmad: -7.0, Cmde: -1.45,
+      CYb: -0.65, CYr: 0.32, CYp: -0.05, CYdr: 0.18,
+      Clb: -0.095, Clda: 0.150, Cldr: 0.008, yR: 0.215,
+      Cnb: 0.115, Cnr: -0.21, Cnp: -0.03, Cnda: -0.010, Cndr: -0.095,
+    },
+    defl: { eleArr: 22, eleAb: 15, ail: 20, rud: 24, duro: 125 },
+    motor: { jet: true, empuje: 12680, lado: 1.42, brazo: .34, ralenti: 27, n1Max: 99, rpm: 3000, aceiteMax: 4, aceiteMin: 2.5, mct: .95, ram: .42, alto: 1.03, expo: .805, ff: [150, .40], itt: [500, 330], ittMax: 880 },
+    comb: { usable: 2670, total: 2700, selector: ['CORTE', 'AMBOS'], consumo: 560, dens: .80 },
+    tren: { nariz: { x: 0, y: -1.42, z: -5.35 }, der: { x: 2.45, y: -1.40, z: 0.72 }, kN: 175000, cN: 21000, kP: 335000, cP: 41000, viraje: 14, freno: 0.60, radioN: 0.22, radioP: 0.29, escamotea: true, tiempo: 6 },
+    flaps: { det: [0, 15, 35], nom: ['0°', '15°', '35°'], vel: 4, lim: [[0, 278], [2, 200], [15, 200], [16, 198], [35, 161]] },
+    V: { vs0: 84, vs1: 98, vr: 101, vx: 140, vy: 180, planeo: 135, vfe: 161, va: 190, vno: 260, vne: 278, vle: 200, vlr: 200, aprox: [98, 108], subida: [170, 200], crucero: 250 },
+    posError: [[0, 0], [300, 300]],
+    dim: { largo: 15.59, envergadura: 16.26, alto: 4.62 },
+    puntos: [[0, -.05, 6.6, 'cola'], [-8.05, -.02, .9, 'ala'], [8.05, -.02, .9, 'ala'], [0, -.45, -7.7, 'nariz'], [0, 3.1, 7.4, 'techo'], [0, -.86, .2, 'panza']],
+    asi: { min: 0, max: 300, marcas: [40, 290] },
+    j: {
+      nom: 'Citation', mandos: 'volante', pista: 1100, alt: [4000, 9000], vc: [230, 250], peso: 'cinco toneladas',
+      D: 14000, giro: 25, rota: 10, flapV: 125, v0: 140, sube: 185, gas: .95, gas2: .72, patron: [200, 165, 145], flap1: 196, flap2: 156, media: 125, tren: 192, recoge: 42, cab: 8, lado: 5600, rem: [3.1, 3.7, 4.6],
+      vmin: [122, 108, 94], au: { v: 125, e: [.9, 1.5, .85], a: [.9, 1.5, 1.15], iV: .55, max: .95 }, ini: { ruta: [230, .52], final: [135, .42], circuito: 175 },
+    },
+  },
+  // F-15C Eagle: empuje y pesos publicados por la Fuerza Aerea de EE.UU.; aerodinamica estimada para que de esos rendimientos. Sin armamento.
+  f15: {
+    id: 'f15', clase: 'Caza', comp: { max: 1430, maxT: 'Mach 2,5 en altura', cru: 480, sube: 35000, subeT: '180 m por segundo', desp: 310, gasto: 5000, gastoT: 'con posquemador, 13 veces más' }, jet: true, motores: 2, nombre: 'F-15C Eagle', corto: 'F-15C', matricula: 'C-715', llamada: 'Cóndor Uno', anio: 1984, solo: true,
+    lema: 'Caza bimotor con posquemador: más empuje que peso. Sube como un cohete y pasa la velocidad del sonido.',
+    motorTxt: 'Pratt & Whitney F100-PW-220 · 2 × 23.450 lb', plazas: 1,
+    masaVacia: 28600 * LB, masaMax: 68000 * LB, piloto: 110, acomp: 0, mRef: 16300,
+    S: 608 * 0.092903, b: 42.81 * PIE, c: 15.95 * PIE,
+    I: { x: 26000 * SLUGFT2, y: 166000 * SLUGFT2, z: 187000 * SLUGFT2 },
+    aero: {
+      CL0: 0.05, CLa: 3.95, CLmax: 1.42, CLq: 4.0, CLad: 0.8, CLde: 0.40,
+      CD0: 0.0205, K: 0.1250, CDb: 0.40, CDtren: 0.022, CDfreno: 0.052, CDmach: [[0, 0], [.84, 0], [.94, .010], [1.04, .029], [1.2, .031], [1.6, .021], [2.5, .016]],
+      flapCL: [[0, 0], [30, 0.26]], flapCD: [[0, 0], [30, 0.028]], flapCm: [[0, 0], [30, -0.015]],
+      Cm0: 0.0, Cma: -0.42, Cmq: -13, Cmad: -1.5, Cmde: -0.85,
+      CYb: -0.90, CYr: 0.35, CYp: 0.0, CYdr: 0.15,
+      Clb: -0.070, Clda: 0.115, Cldr: 0.004, yR: 0.215,
+      Cnb: 0.150, Cnr: -0.55, Cnp: -0.01, Cnda: -0.004, Cndr: -0.070,
+    },
+    defl: { eleArr: 25, eleAb: 12, ail: 20, rud: 22, duro: 300 },
+    motor: { jet: true, empuje: 63920, pc: 104310, mil: .80, lado: .64, brazo: .02, ralenti: 32, n1Max: 100, n2: [68, 95], rpm: 3000, aceiteMax: 4, aceiteMin: 2.5, mct: .80, agil: 1.9, ff: [900, .70, 2.15], itt: [430, 510], ittMax: 960, molino: .10 },
+    comb: { usable: 7629, total: 7700, selector: ['CORTE', 'AMBOS'], consumo: 4600, dens: .80 },
+    tren: { nariz: { x: 0, y: -2.06, z: -4.78 }, der: { x: 1.38, y: -2.02, z: 0.64 }, kN: 420000, cN: 60000, kP: 1050000, cP: 125000, viraje: 15, freno: 0.52, radioN: 0.28, radioP: 0.44, escamotea: true, tiempo: 4 },
+    flaps: { det: [0, 30], nom: ['0°', '30°'], vel: 8, lim: [[0, 800], [2, 250], [30, 250]] },
+    V: { vs0: 98, vs1: 106, vr: 125, vx: 250, vy: 350, planeo: 210, vfe: 250, va: 330, vno: 700, vne: 790, vle: 250, vlr: 250, aprox: [138, 148], subida: [300, 380], crucero: 350 },
+    posError: [[0, 0], [1000, 1000]], jfs: true, eyecta: true, gRompe: [11.2, -4.6], gMax: 9, vsiMax: 60000, colaV: 95,
+    dim: { largo: 19.43, envergadura: 13.05, alto: 5.63 },
+    puntos: [[0, -.62, 7.0, 'cola'], [-6.45, .28, 1.9, 'ala'], [6.45, .28, 1.9, 'ala'], [0, 0, -10.2, 'nariz'], [-1.7, 3.4, 7.2, 'techo'], [1.7, 3.4, 7.2, 'techo'], [0, 1.75, -4.2, 'techo'], [0, -.80, .5, 'panza']],
+    asi: { min: 0, max: 850, marcas: [50, 800] },
+    j: {
+      nom: 'F-15', mandos: 'baston', pista: 1900, alt: [6000, 12000], vc: [330, 380], peso: 'veinte toneladas',
+      D: 17000, giro: 40, rota: 11, flapV: 185, v0: 230, sube: 350, gas: .80, gas2: .52, patron: [300, 230, 195], flap1: 240, flap2: 240, media: 165, tren: 240, recoge: 38, cab: 11, lado: 6500, rem: [4.2, 4.9, 5.9],
+      vmin: [200, 128, 128], au: { v: 330, e: [.30, 2.2, .9], a: [.25, 1.6, .8], iV: .38, max: .80 }, ini: { ruta: [350, .40], final: [165, .34], circuito: 250 },
+    },
   },
 };

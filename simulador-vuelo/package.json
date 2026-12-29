@@ -1,6 +1,6 @@
 {
   "name": "pampa-vfr",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "description": "Pampa VFR: simulador de vuelo VFR en Buenos Aires con Cessna 152, 172 y Cirrus Vision Jet",
   "type": "module",
