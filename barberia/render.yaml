@@ -1,0 +1,25 @@
+# Para publicar SOLO la barberia en Render. En "Blueprint Path" poner: barberia/render.yaml
+# (el render.yaml de la raiz del repo es del proyecto de turnos de reflexologia).
+services:
+  - type: web
+    name: barberia
+    runtime: node
+    plan: free
+    rootDir: barberia
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/salud
+    envVars:
+      # La contrasena del panel: la elegis vos cuando Render te la pide.
+      - key: PANEL_CLAVE
+        sync: false
+      - key: SECRETO
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: barberia-datos
+          property: connectionString
+
+databases:
+  - name: barberia-datos
+    plan: free

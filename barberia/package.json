@@ -1,0 +1,18 @@
+{
+  "name": "barberia",
+  "version": "1.0.0",
+  "description": "Turnos online para clientes y panel de gestion para el barbero",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node servidor.js",
+    "dev": "node --watch servidor.js",
+    "test": "node --test pruebas/nucleo.test.js",
+    "demo": "node armar-demo.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "pg": "^8.13.0"
+  }
+}

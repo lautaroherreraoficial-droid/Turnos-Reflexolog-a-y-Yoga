@@ -17,8 +17,8 @@ acceso a Notion, leelos también.
 
 ## Qué hay en el repo
 
-Dos cosas independientes servidas por el mismo servidor Express (`src/server.js`, Node con ES
-modules, sin build):
+Los puntos 1 y 2 son independientes entre sí y los sirve el mismo servidor Express (`src/server.js`,
+Node con ES modules, sin build). El 3 es otro proyecto, con su propio servidor:
 
 1. **Turnos (lo principal)**
    - Bot de WhatsApp (WhatsApp Cloud API de Meta): el cliente escribe, el bot pregunta servicio →
@@ -40,6 +40,13 @@ modules, sin build):
      Movimientos** vía `/api/finanzas` (`src/finanzasApi.js`, `src/notionFinanzas.js`), protegido
      por `FINANZAS_TOKEN`. El token de Notion nunca va al navegador.
    - Se publica también en GitHub Pages con `.github/workflows/pages.yml` (solo `finanzas/`).
+
+3. **Barbería** (`barberia/`, para el barbero de Lautaro)
+   - Página de turnos para clientes (`/`, con el local en 3D y QR) y panel del barbero (`/panel`: agenda, caja,
+     clientes, stock, ajustes). Tiene su `package.json`, su `render.yaml`, Postgres y tests (`npm test`).
+   - Datos del negocio: se cargan desde el panel, no en el código. Reglas en `barberia/nucleo.js`.
+   - Reemplaza al turnero "Barbería Lux" de la rama `claude/barberia-lux-turnero-2xwe3w`, que no se publicó.
+   - Cómo publicarla: `barberia/README.md`.
 
 ## Cómo correrlo
 
@@ -67,18 +74,20 @@ explicadas en `.env.example`.
 
 ## Estado actual
 
-_Última actualización: 2026-10-11_
+_Última actualización: 2026-12-31_
 
 Hecho:
 - Código del bot, la web pública, el panel `/admin` y el dashboard `/finanzas` completos y
   probados localmente.
 - Base "Movimientos" creada en Notion y sincronización implementada.
 - Workflow de GitHub Pages para el dashboard.
+- Barbería: página de clientes, panel y versión de prueba, probados localmente con Postgres.
 
 Pendiente (lo hace Lautaro, no se resuelve con código):
 - Crear la app en Meta y conseguir las credenciales de WhatsApp.
 - Crear la cuenta de servicio de Google, el calendario y la planilla, y compartirlos.
 - Desplegar en Render y cargar las variables.
+- Barbería: publicarla en Render con `barberia/render.yaml` (la base gratis vence a los 30 días).
 - Activar GitHub Pages a mano (Settings → Pages → Source: GitHub Actions).
 
 Pendiente en el código antes de recibir clientes reales:

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sacá tu turno</title>
+<meta name="description" content="Elegí servicio, día y horario. Sin llamar y sin bajar nada.">
+<meta name="theme-color" content="#111318">
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<div id="raiz"><p class="cargando">Abriendo la agenda…</p></div>
+<script type="module">
+import { montarCliente } from "./cliente.js";
+import { pedir } from "./comun.js";
+montarCliente(document.getElementById("raiz"), {
+  publico: (tipo, d = {}) => pedir("/api/publico/" + tipo, d),
+  origen: new URLSearchParams(location.search).get("o") || "web",
+});
+</script>
+</body>
+</html>

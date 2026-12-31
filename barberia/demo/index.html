@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Probar la barbería</title>
+<meta name="claude:search" content="Versión de prueba del sistema de una barbería, para celular y compu. Tiene dos vistas: el panel del barbero (agenda, caja, clientes, stock, código QR y ajustes) y la página donde los clientes sacan turno, con el local en 3D. Fondo oscuro con dorado y celeste. Turnero, gestión de barbería, agenda online.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="estilo.css">
+<style>
+.prueba{display:flex;align-items:center;justify-content:center;gap:6px 14px;flex-wrap:wrap;padding:8px 12px;background:var(--tx);color:#15171c;font-size:14px;text-align:center}
+.prueba div{display:flex;gap:4px}.prueba a{display:grid;place-items:center;min-height:44px;padding:4px 16px;border-radius:9px;color:#15171c;font-weight:600;font-size:16px;text-decoration:none}.prueba a[aria-current]{background:#15171c;color:#fff}
+@media(min-width:860px){.pan nav{top:60px!important}}
+</style>
+</head>
+<body>
+<div class="prueba"><div><a href="#barbero">Barbero</a><a href="#turnos">Cliente</a></div><span>Prueba con datos inventados. Se guardan solo en este dispositivo.</span></div>
+<div id="lugar"><p class="cargando">Abriendo la barbería…</p></div>
+<script type="module" src="demo.js"></script>
+</body>
+</html>
