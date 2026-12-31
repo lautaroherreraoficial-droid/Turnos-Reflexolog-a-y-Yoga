@@ -42,7 +42,7 @@ export function montarLocal(stage, canvas){
   /* materiales */
   function std(c,o){ var m = new THREE.MeshStandardMaterial({color:c, roughness:0.8, metalness:0}); if(o) for(var k in o) m[k]=o[k]; return m; }
   var MAT = {
-    base:std('#1a1d24',{roughness:1}), sidewalk:std('#3a3e47',{roughness:1}),
+    base:std('#8f9198',{roughness:1}), sidewalk:std('#d4d5d9',{roughness:1}),
     floor:std('#ffffff',{roughness:0.85}), wallL:std('#ffffff'), wallB:std('#ffffff'),
     wallLow:std('#ffffff'), trim:std('#ffffff',{roughness:0.5}), wood:std('#ffffff',{roughness:0.7}), top:std('#ffffff',{roughness:0.45}),
     leather:std('#ffffff',{roughness:0.45}), cushion:std('#ffffff',{roughness:0.9}), metal:std('#ffffff',{roughness:0.35,metalness:0.3}),
@@ -80,22 +80,19 @@ export function montarLocal(stage, canvas){
     var m=new THREE.Mesh(new THREE.PlaneGeometry(w,h), new THREE.MeshBasicMaterial({map:tex, toneMapped:false}));
     m.position.set(x,y,z); m.rotation.y=ry||0; if(ZC) m.userData.zone=ZC; (parent||root).add(m); return m;
   }
-  var FD = '"Barlow Condensed","Arial Narrow",sans-serif', FB = 'Barlow,system-ui,sans-serif';
+  var FD = '-apple-system,BlinkMacSystemFont,Inter,sans-serif', FB = FD;
 
   var THEME = TEMA;
   /* cartel de la pizarra y de la comoda */
   var qrTex = canvasTex(300,400,function(g,w,h){
     g.fillStyle='#14161b'; g.fillRect(0,0,w,h);
-    g.strokeStyle='#d6a84c'; g.lineWidth=6; g.strokeRect(16,16,w-32,h-32);
-    g.fillStyle='#f3efe4'; g.textAlign='center'; g.font='700 62px '+FD;
+    g.strokeStyle='#8e8e93'; g.lineWidth=4; g.strokeRect(16,16,w-32,h-32);
+    g.fillStyle='#f3efe4'; g.textAlign='center'; g.font='700 50px '+FD;
     g.fillText('RESERVÁ',w/2,170); g.fillText('TU TURNO',w/2,240);
   });
 
   /* ---- base y patio ---- */
-  box(4.6,0.5,6.6,MAT.base,0,-0.26,0.6).castShadow=false;
-  box(4.6,0.04,1.68,MAT.sidewalk,0,0.0,2.96).castShadow=false;
-  sph(0.38,MAT.plant,-1.75,0.3,3.25); sph(0.28,MAT.plant2,-1.45,0.25,3.5);
-  sph(0.4,MAT.plant,1.8,0.32,3.2); sph(0.26,MAT.plant2,1.95,0.22,2.55);
+  box(3.9,0.16,5.5,MAT.base,0,-0.09,0.55);
   var floor = new THREE.Mesh(new THREE.PlaneGeometry(3,4), MAT.floor);
   floor.rotation.x = -Math.PI/2; floor.receiveShadow = true; root.add(floor);
 
@@ -250,7 +247,7 @@ export function montarLocal(stage, canvas){
     g.clearRect(0,0,w,h);
     rr(g,16,22,w-32,h-44,40); g.fillStyle=THEME.sign; g.fill();
     g.lineWidth=3; g.strokeStyle=THEME.signText; g.globalAlpha=0.5; rr(g,28,34,w-56,h-68,30); g.stroke(); g.globalAlpha=1;
-    g.fillStyle=THEME.signText; g.font='700 64px '+FD; g.textBaseline='middle';
+    g.fillStyle=THEME.signText; g.font='700 52px '+FD; g.textBaseline='middle';
     var txt='BARBERSHOP', sp=6, tw=0, i;
     for (i=0;i<txt.length;i++) tw+=g.measureText(txt[i]).width+(i<txt.length-1?sp:0);
     var x=(w-tw)/2;
@@ -404,9 +401,9 @@ export function montarLocal(stage, canvas){
     pedido = 0;
     if (!quieto && !tomado) giro = base + Math.sin((ahora-t0)/6000)*0.32;
     var W = stage.clientWidth||1, H = stage.clientHeight||1, a = W/H;
-    var R = 9.4*Math.max(1, 1.15/a), phi = 0.86;
+    var R = 11*Math.max(1, 1.15/a), phi = 0.86;
     camera.position.set(R*Math.sin(phi)*Math.sin(giro), 1.0+R*Math.cos(phi), 0.2+R*Math.sin(phi)*Math.cos(giro));
-    camera.lookAt(0,1.0,0.2);
+    camera.lookAt(0,0.75,0.45);
     if (!quieto) barber.rotation.y = barberRot + Math.sin(ahora/770)*0.15;
     renderer.render(scene, camera);
     if (visible && !quieto) pedir();

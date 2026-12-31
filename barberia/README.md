@@ -45,4 +45,4 @@ npm run demo                   # arma la version de prueba, sin servidor, en dem
 
 - `nucleo.js`: todas las reglas. Corre igual en el servidor y en la versión de prueba.
 - `servidor.js`: páginas, contraseña y API. `almacen.js`: Postgres, o un archivo local para probar.
-- `web/`: las dos páginas. `web/local3d.js` es el local en 3D, sacado del "Mapa 3D Barbería Dumme".
+- `web/`: las dos páginas. El estilo (sobrio, tipo iPhone, claro y oscuro) está todo en `web/estilo.css`. `web/local3d.js` es el local en 3D, sacado del "Mapa 3D Barbería Dumme".

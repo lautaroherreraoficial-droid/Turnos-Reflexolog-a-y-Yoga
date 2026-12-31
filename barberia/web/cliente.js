@@ -25,8 +25,8 @@ export function montarCliente(raiz, api) {
   function armar() {
     const i = s.info;
     raiz.innerHTML = `<div class="cli">
-      <header class="portada"><canvas aria-label="El local en 3D. Arrastrá para girarlo."></canvas>
-        <div class="titulo"><h1>${esc(i.nombre || "Barbería")}</h1><p>${esc(i.direccion || "Sacá tu turno sin llamar")}</p></div></header>
+      <header class="portada"><div class="titulo"><h1>${esc(i.nombre || "Barbería")}</h1><p>Tu próximo corte, en un minuto.</p></div>
+        <div class="escena"><canvas aria-label="El local en 3D. Arrastrá para girarlo."></canvas></div></header>
       <main id="flujo"></main>
       <footer>${pie(i)}</footer></div>`;
     portada();
@@ -34,7 +34,7 @@ export function montarCliente(raiz, api) {
   function pie(i) {
     const semana = [1, 2, 3, 4, 5, 6, 0].filter((d) => i.horario[d]?.length)
       .map((d) => `<li><span>${mayus(["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"][d])}</span><span>${i.horario[d].map((b) => b.join(" a ")).join(" y ")}</span></li>`).join("");
-    return `${semana ? `<h2>Horarios</h2><ul class="horarios">${semana}</ul>` : ""}<p class="links">
+    return `${semana ? `<h2>Horarios</h2><ul class="horarios">${semana}</ul>` : ""}${i.direccion ? `<p>${esc(i.direccion)}</p>` : ""}<p class="links">
       ${i.whatsapp ? `<a href="${linkWsp(i.whatsapp, "Hola! Te consulto por un turno")}" target="_blank" rel="noopener">WhatsApp</a>` : ""}
       ${i.instagram ? `<a href="https://instagram.com/${esc(i.instagram)}" target="_blank" rel="noopener">@${esc(i.instagram)}</a>` : ""}
       ${i.direccion ? `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(i.direccion)}" target="_blank" rel="noopener">Cómo llegar</a>` : ""}</p>`;
@@ -49,8 +49,8 @@ export function montarCliente(raiz, api) {
         document.head.append(x);
       });
       const { montarLocal } = await cargarLocal();
-      if (caja.isConnected) montarLocal(caja, caja.querySelector("canvas"));
-      caja.classList.add("lista");
+      if (caja.isConnected) montarLocal(caja.querySelector(".escena"), caja.querySelector("canvas"));
+      caja.classList.add("con3d");
     } catch (err) { console.warn("Sin portada 3D:", err); caja.classList.add("sin3d"); }
   }
   const cargarLocal = () => (api.local3d ? Promise.resolve({ montarLocal: api.local3d }) : import("./local3d.js"));
@@ -87,12 +87,12 @@ export function montarCliente(raiz, api) {
     const proximos = s.turnos.filter((x) => ["reservado", "llego"].includes(x.estado) && x.fecha >= s.info.hoy);
     f.innerHTML = `
       ${proximos.map((x) => `<button class="mio" data-a="ver" data-id="${x.id}"><span>Tu turno: ${partes(x.fecha).dia} ${partes(x.fecha).n} a las ${x.hora}</span><b>Ver</b></button>`).join("")}
-      <section><h2>¿Qué te hacés?</h2><div class="servicios">${s.info.servicios.map((x) => `
+      <section><h2>Servicio. <span>¿Qué te hacés?</span></h2><div class="servicios">${s.info.servicios.map((x) => `
         <button data-a="servicio" data-id="${esc(x.id)}" aria-pressed="${x.id === s.servicioId}"><b>${esc(x.nombre)}</b><span>${x.dur} min</span>${x.precio == null ? "" : `<em>${plata(x.precio)}</em>`}</button>`).join("")}</div></section>
-      ${serv ? `<section><h2>¿Qué día?</h2><div class="dias">${s.info.dias.map((d) => { const p = partes(d.fecha); return `
+      ${serv ? `<section><h2>Día. <span>¿Cuándo te queda bien?</span></h2><div class="dias">${s.info.dias.map((d) => { const p = partes(d.fecha); return `
         <button data-a="dia" data-f="${d.fecha}" aria-pressed="${d.fecha === s.fecha}" ${d.atiende ? "" : "disabled"} aria-label="${fechaLarga(d.fecha)}${d.atiende ? "" : ", cerrado"}"><span>${d.fecha === s.info.hoy ? "Hoy" : mayus(p.corto)}</span><b>${p.n}</b></button>`; }).join("")}</div></section>` : ""}
-      ${s.fecha ? `<section><h2>¿A qué hora?</h2>${s.horas === null ? `<p class="suave">Buscando horarios…</p>` : s.horas.length ? `<div class="horas">${s.horas.map((h) => `<button data-a="hora" data-h="${h}" aria-pressed="${h === s.hora}">${h}</button>`).join("")}</div>` : `<p class="suave">No quedan horarios el ${fechaLarga(s.fecha)}. Probá otro día.</p>`}</section>` : ""}
-      ${s.hora ? `<section><h2>¿A nombre de quién?</h2><form id="reserva" novalidate>
+      ${s.fecha ? `<section><h2>Hora. <span>Elegí la que prefieras.</span></h2>${s.horas === null ? `<p class="suave">Buscando horarios…</p>` : s.horas.length ? `<div class="horas">${s.horas.map((h) => `<button data-a="hora" data-h="${h}" aria-pressed="${h === s.hora}">${h}</button>`).join("")}</div>` : `<p class="suave">No quedan horarios el ${fechaLarga(s.fecha)}. Probá otro día.</p>`}</section>` : ""}
+      ${s.hora ? `<section><h2>Tus datos. <span>Y listo.</span></h2><form id="reserva" novalidate>
         <label>Nombre<input id="nombre" name="nombre" autocomplete="name" maxlength="60" value="${esc(nombre)}"></label>
         <label>Celular<input id="tel" name="tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="25" placeholder="11 5555 1234" value="${esc(tel)}"></label>
         <button class="btn principal" ${s.enviando ? "disabled" : ""}>${s.enviando ? "Reservando…" : `Reservar ${esc(partes(s.fecha).dia)} ${s.hora}`}</button></form></section>` : ""}
@@ -108,7 +108,7 @@ export function montarCliente(raiz, api) {
     const cal = "https://calendar.google.com/calendar/render?" + new URLSearchParams({ action: "TEMPLATE", text: `${t.servicio} en ${i.nombre}`, dates: `${cuando}T${hm(ini)}/${cuando}T${hm(ini + t.dur)}`, ctz: "America/Argentina/Buenos_Aires", location: i.direccion });
     return `<section class="ticket ${activo ? "" : "cerrado"}"><p class="estado">${estado}</p>
       <p class="hora">${t.hora}</p><p class="fecha">${t.esHoy ? "Hoy, " : ""}${fechaLarga(t.fecha)}</p>
-      <p>${esc(t.servicio)}${t.precio == null ? "" : ` · ${plata(t.precio)}`}<br>A nombre de ${esc(t.nombre)}</p>
+      <div class="pase"><p><span>Servicio</span><b>${esc(t.servicio)}</b></p><p><span>A nombre de</span><b>${esc(t.nombre)}</b></p>${t.precio == null ? "" : `<p><span>Precio</span><b>${plata(t.precio)}</b></p>`}<p><span>Duración</span><b>${t.dur} min</b></p></div>
       ${activo && t.esHoy ? `<p class="fila"><b>${t.antes || "Nadie"}</b> ${t.antes ? (t.antes === 1 ? "persona antes que vos" : "personas antes que vos") : "antes que vos: sos el próximo"}</p>` : ""}
       ${t.puntos != null && i.puntosPremio ? `<div class="puntos"><p><b>${t.puntos}</b> de ${i.puntosPremio} puntos</p><div class="barra"><i style="width:${Math.min(100, t.puntos / i.puntosPremio * 100)}%"></i></div><p>${t.puntos >= i.puntosPremio ? "Tenés un servicio gratis. Avisale al barbero." : "Al llegar a la meta tenés un servicio gratis."}</p></div>` : ""}
       ${t.estado === "reservado" && t.esHoy ? `<button class="btn principal" data-a="llegue">Ya llegué</button>` : ""}

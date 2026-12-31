@@ -3,7 +3,7 @@ import { MEDIOS, aHora, aMin, choque, diaSemana, horariosLibres, sumarDias } fro
 import { esc, fechaLarga, linkWsp, mayus, partes, plata, telLindo } from "./comun.js";
 import qrcode from "./vendor/qrcode.mjs";
 
-const SOLAPAS = [["hoy", "Agenda", "M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"], ["caja", "Caja", "M3 7h18v11H3zM12 15a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5M6 10v5M18 10v5"], ["clientes", "Clientes", "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 7M18 15c2.5.7 4 2.7 4 6"], ["stock", "Stock", "M4 8l8-4 8 4v9l-8 4-8-4zM4 8l8 4 8-4M12 12v9"], ["mas", "QR y ajustes", "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v6h-4v-2"]];
+const SOLAPAS = [["hoy", "Agenda", "M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"], ["caja", "Caja", "M3 7h18v11H3zM12 15a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5M6 10v5M18 10v5"], ["clientes", "Clientes", "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 7M18 15c2.5.7 4 2.7 4 6"], ["stock", "Stock", "M4 8l8-4 8 4v9l-8 4-8-4zM4 8l8 4 8-4M12 12v9"], ["mas", "Ajustes", "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v6h-4v-2"]];
 const DIAS = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
 const ROTULO = { reservado: "", llego: "Llegó", hecho: "Cobrado", ausente: "No vino", cancelado: "Cancelado" };
 
@@ -52,7 +52,7 @@ export function montarPanel(raiz, api) {
   /* ---------- Entrada ---------- */
   function entrada(error = "") {
     s.d = null; s.version = 0; s.hoja = null; s.conocidos = s.llegados = null;
-    raiz.innerHTML = `<form class="entrada" id="entrar"><h1>Mi barbería</h1><p>Entrás una vez y este celular o compu queda conectado.</p>
+    raiz.innerHTML = `<form class="entrada" id="entrar"><img src="icono-180.png" alt=""><h1>Mi barbería</h1><p>Entrás una vez y este celular o compu queda conectado.</p>
       <label>Contraseña<input id="clave" type="password" autocomplete="current-password" required></label><p class="error" role="alert" ${error ? "" : "hidden"}>${esc(error)}</p><button class="btn principal">Entrar</button></form>`;
   }
   async function arrancar() {
@@ -96,9 +96,9 @@ export function montarPanel(raiz, api) {
     }
     filas.sort((x, y) => x.h.localeCompare(y.h));
     const falta = !a.abierto ? `<button class="aviso" data-a="solapa" data-id="mas"><b>Tus clientes todavía no pueden reservar</b><span>Completá tus datos, precios y horarios, y abrí los turnos. Tocá acá.</span></button>` : "";
-    return `${falta}<header class="cab dia"><button class="flecha" data-a="dia" data-n="-1" aria-label="Día anterior">‹</button>
+    return `${falta}<header class="cab dia"><button class="flecha" data-a="dia" data-n="-1" aria-label="Día anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <label class="fechon"><span>${hoy ? "Hoy" : mayus(p.dia)}</span><small>${hoy ? mayus(p.dia) + " " : ""}${p.n} de ${p.mes}</small><input type="date" id="irfecha" value="${f}" aria-label="Ir a una fecha"></label>
-      <button class="flecha" data-a="dia" data-n="1" aria-label="Día siguiente">›</button>${hoy ? "" : `<button class="btn chico" data-a="hoy">Hoy</button>`}</header>
+      <button class="flecha" data-a="dia" data-n="1" aria-label="Día siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>${hoy ? "" : `<button class="btn chico" data-a="hoy">Hoy</button>`}</header>
       ${sig ? `<section class="ahora"><p>${sig.estado === "llego" ? "Ya está en el local" : sig.hora <= ahora.hora ? "Tendría que estar llegando" : "El próximo"}</p><h2>${sig.hora} ${esc(sig.nombre)}</h2><p>${esc(sig.servicio)}${notas(sig.tel)}</p>
         <div class="fila2">${sig.estado === "reservado" ? `<button class="btn" data-a="estado" data-id="${sig.id}" data-e="llego">Llegó</button>` : ""}<button class="btn principal" data-a="cobrar" data-id="${sig.id}">Cobrar</button></div></section>` : ""}
       <p class="resumen">${vivos.length} ${vivos.length === 1 ? "turno" : "turnos"}${vivos.length ? ` · ${vivos.filter((t) => t.estado === "hecho").length} cobrados` : ""}</p>
@@ -180,24 +180,24 @@ export function montarPanel(raiz, api) {
 
   async function cartelQR() {
     const img = $("#cartelqr"), a = s.d.ajustes, historia = s.formato === "historia", W = 1080, H = historia ? 1920 : 1350;
-    try { await Promise.all([document.fonts.load('700 100px "Barlow Condensed"'), document.fonts.load('600 76px "Barlow Condensed"'), document.fonts.load('500 40px "Barlow"')]); } catch { /* sale con la letra del sistema */ }
+    try { await Promise.all([400, 600, 700].map((p) => document.fonts.load(`${p} 60px Inter`))); } catch { /* sale con la letra del sistema */ }
     if (!img?.isConnected) return;
     const c = document.createElement("canvas"); c.width = W; c.height = H;
-    const g = c.getContext("2d"), D = '"Barlow Condensed","Arial Narrow",sans-serif', B = "Barlow,sans-serif";
-    const letra = (t, y, px, peso, fam, color) => { do { g.font = `${peso} ${px}px ${fam}`; px -= 4; } while (g.measureText(t).width > W - 140 && px > 20); g.fillStyle = color; g.fillText(t, W / 2, y); };
-    g.fillStyle = "#111318"; g.fillRect(0, 0, W, H);
-    // Franja de poste de barbero arriba y abajo.
-    for (const y of [0, H - 44]) { g.save(); g.beginPath(); g.rect(0, y, W, 44); g.clip(); g.fillStyle = "#ecebe6"; g.fillRect(0, y, W, 44); for (let x = -60, i = 0; x < W + 60; x += 60, i++) { g.fillStyle = i % 2 ? "#3a7bd5" : "#d81e4f"; g.beginPath(); g.moveTo(x, y + 44); g.lineTo(x + 44, y); g.lineTo(x + 74, y); g.lineTo(x + 30, y + 44); g.fill(); } g.restore(); }
-    g.textAlign = "center";
-    const o = historia ? 250 : 0;
-    letra(a.nombre || "Tu barbería", 190 + o, 120, 700, D, "#ecebe6");
-    letra("Sacá tu turno", 290 + o, 76, 600, D, "#d6a84c");
+    const g = c.getContext("2d"), F = '-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif';
+    const letra = (t, y, px, peso, color) => { do { g.font = `${peso} ${px}px ${F}`; px -= 4; } while (g.measureText(t).width > W - 160 && px > 20); g.fillStyle = color; g.fillText(t, W / 2, y); };
+    g.fillStyle = "#fff"; g.fillRect(0, 0, W, H);
+    g.textAlign = "center"; g.letterSpacing = "-3px";
+    const o = historia ? 270 : 0;
+    letra(a.nombre || "Tu barbería", 215 + o, 108, 700, "#1d1d1f");
+    letra("Sacá tu turno.", 310 + o, 62, 600, "#6e6e73");
     const q = qrcode(0, "M"); q.addData(api.link + (api.demo ? "" : "?o=qr")); q.make();
-    const n = q.getModuleCount(), celda = Math.floor(680 / (n + 8)), lado = celda * (n + 8), x0 = (W - lado) / 2, y0 = 345 + o;
-    g.fillStyle = "#fff"; g.fillRect(x0, y0, lado, lado); g.fillStyle = "#111318";
-    for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) g.fillRect(x0 + (k + 4) * celda, y0 + (r + 4) * celda, celda, celda);
-    letra("Apuntá la cámara y elegí tu horario", y0 + lado + 85, 46, 500, B, "#ecebe6");
-    letra(api.demo ? "MUESTRA: todavía no imprimir" : a.instagram ? "@" + a.instagram : api.link.replace(/^https?:\/\/|\/$/g, ""), y0 + lado + 155, 40, 500, B, "#9aa0ab");
+    const n = q.getModuleCount(), celda = Math.floor(600 / n), lado = celda * n, x0 = (W - lado) / 2, y0 = 415 + o;
+    // El blanco del cartel hace de margen del QR.
+    g.fillStyle = "#1d1d1f";
+    for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) g.fillRect(x0 + k * celda, y0 + r * celda, celda, celda);
+    g.letterSpacing = "-1px";
+    letra("Apuntá con la cámara.", y0 + lado + 120, 46, 600, "#1d1d1f");
+    letra(api.demo ? "Muestra: todavía no imprimir" : a.instagram ? "@" + a.instagram : api.link.replace(/^https?:\/\/|\/$/g, ""), y0 + lado + 185, 36, 400, "#6e6e73");
     img.src = c.toDataURL("image/png");
   }
   async function bajar(nombre, blob) {
@@ -212,7 +212,7 @@ export function montarPanel(raiz, api) {
   function abrirHoja(html, datos) {
     if (!s.hoja) volver = document.activeElement;
     s.hoja = datos;
-    const h = $(".hoja"); h.innerHTML = `<button class="cerrar" data-a="cerrar" aria-label="Cerrar">×</button>${html}`;
+    const h = $(".hoja"); h.innerHTML = `<button class="cerrar" data-a="cerrar" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M21 3L3 21"/></svg></button>${html}`;
     h.hidden = $(".fondo").hidden = false; h.scrollTop = 0; document.body.classList.add("quieto");
     h.querySelector("h2")?.setAttribute("tabindex", "-1"); h.querySelector("h2")?.focus();
   }
