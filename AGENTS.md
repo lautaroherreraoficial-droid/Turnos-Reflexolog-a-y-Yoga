@@ -18,7 +18,7 @@ acceso a Notion, leelos también.
 ## Qué hay en el repo
 
 Dos cosas independientes servidas por el mismo servidor Express (`src/server.js`, Node con ES
-modules, sin build):
+modules, sin build), y una tercera aparte:
 
 1. **Turnos (lo principal)**
    - Bot de WhatsApp (WhatsApp Cloud API de Meta): el cliente escribe, el bot pregunta servicio →
@@ -40,6 +40,12 @@ modules, sin build):
      Movimientos** vía `/api/finanzas` (`src/finanzasApi.js`, `src/notionFinanzas.js`), protegido
      por `FINANZAS_TOKEN`. El token de Notion nunca va al navegador.
    - Se publica también en GitHub Pages con `.github/workflows/pages.yml` (solo `finanzas/`).
+3. **Tero Touch** (`tero-touch/`)
+   - No tiene nada que ver con los turnos ni con el servidor. Es el firmware en C (ESP-IDF 5.5.7 +
+     LVGL 9.5) de una consola portátil de Lautaro con la placa Waveshare
+     ESP32-P4-WIFI6-Touch-LCD-4.3-C. Guía en `tero-touch/README.md`.
+   - La interfaz (`main/ui.c`) se prueba sin placa con `firmware/simulador/`.
+   - La clave de OpenAI se carga desde el teléfono y vive solo en la placa: nunca en el repo.
 
 ## Cómo correrlo
 
@@ -67,13 +73,16 @@ explicadas en `.env.example`.
 
 ## Estado actual
 
-_Última actualización: 2026-10-11_
+_Última actualización: 2027-01-01_
 
 Hecho:
 - Código del bot, la web pública, el panel `/admin` y el dashboard `/finanzas` completos y
   probados localmente.
 - Base "Movimientos" creada en Notion y sincronización implementada.
 - Workflow de GitHub Pages para el dashboard.
+- Tero Touch: primera versión del firmware (cámara + ChatGPT, tres calculadoras, ajustes). Compila y
+  pasa el simulador; **sin probar en una placa real**. Falta: calculadora común, traductor, juegos,
+  nivel de batería y la caja.
 
 Pendiente (lo hace Lautaro, no se resuelve con código):
 - Crear la app en Meta y conseguir las credenciales de WhatsApp.

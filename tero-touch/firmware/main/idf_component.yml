@@ -1,0 +1,7 @@
+dependencies:
+  idf: ">=5.5.7"
+  waveshare/esp32_p4_wifi6_touch_lcd_4_3: "1.0.2"
+  espressif/esp_video: "2.6.0"
+  # mismas series que usa el ejemplo de WiFi de Waveshare para esta placa
+  espressif/esp_wifi_remote: ">=1.6,<2"
+  espressif/esp_hosted: ">=2.12,<3"
